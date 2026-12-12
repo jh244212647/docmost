@@ -211,6 +211,9 @@ export class BaseController {
 
   // ───────────────────────────── shares ─────────────────────────────
 
+  // The rows hold the public link of each shared form, so a read-only API
+  // key does not get them.
+  @ApiKeyScope('write')
   @HttpCode(HttpStatus.OK)
   @Post('/shares/list')
   @OAuthScope('read')

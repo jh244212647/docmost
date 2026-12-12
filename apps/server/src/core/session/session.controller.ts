@@ -15,7 +15,10 @@ import { AuthWorkspace } from '../../common/decorators/auth-workspace.decorator'
 import { User, Workspace } from '@docmost/db/types/entity.types';
 import { RevokeSessionDto } from './dto/revoke-session.dto';
 import { FastifyRequest } from 'fastify';
+import { RequireSessionAuth } from '../../common/decorators/require-session-auth.decorator';
 
+// Listing and revoking login sessions is a session-only action.
+@RequireSessionAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('sessions')
 export class SessionController {

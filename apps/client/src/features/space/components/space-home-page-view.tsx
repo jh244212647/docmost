@@ -105,6 +105,7 @@ export default function SpaceHomePageView({
                   title={page.title}
                   content={page.content}
                   pageId={page.id}
+                  titleAlign={page.titleAlign}
                   withLightbox
                 />
               </SpaceHomeContext.Provider>

@@ -346,6 +346,17 @@
   margin-bottom: 0.4em;
 }
 
+/* Title alignment is a per-page view setting (page settings panel). The
+   attribute sits on an ancestor of the title, so the editable and the
+   read-only renderers share these rules. */
+[data-title-align="center"] .page-title .ProseMirror h1 {
+  text-align: center;
+}
+
+[data-title-align="right"] .page-title .ProseMirror h1 {
+  text-align: right;
+}
+
 /* The full-page base view positions its title with its own outer
  * wrapper padding (so it can align with the table below). The global
  * 3rem .ProseMirror padding-x would push the title further in than

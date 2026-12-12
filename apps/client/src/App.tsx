@@ -39,6 +39,7 @@ const PublicFormPage = lazyWithPrefetch(
   () => import("@/features/bases/pages/public-form-page.tsx"),
 );
 const Shares = lazyWithPrefetch(() => import("@/pages/settings/shares/shares.tsx"));
+const ApiKeys = lazyWithPrefetch(() => import("@/pages/settings/api-keys.tsx"));
 const ShareLayout = lazyWithPrefetch(
   () => import("@/features/share/components/share-layout.tsx"),
 );
@@ -165,6 +166,7 @@ export default function App() {
             <Route path={"groups/:groupId"} element={<GroupInfo />} />
             <Route path={"spaces"} element={<Spaces />} />
             <Route path={"sharing"} element={<Shares />} />
+            <Route path={"api-keys"} element={<ApiKeys />} />
             <Route path={"integrations"} element={<Integrations />} />
           </Route>
         </Route>

@@ -151,6 +151,27 @@
     }
 }
 
+/* Title alignment (page settings): the summary line and the byline follow the
+   title. The title itself is styled in core.css. */
+[data-title-align="center"] .summaryInput {
+    text-align: center;
+}
+
+[data-title-align="center"] .byline {
+    justify-content: center;
+    padding-left: 0;
+}
+
+[data-title-align="right"] .summaryInput {
+    text-align: right;
+}
+
+[data-title-align="right"] .byline {
+    justify-content: flex-end;
+    padding-left: 0;
+    padding-right: 3rem;
+}
+
 /* A long name is cut off instead of pushing the "edited" text down a line. */
 .bylineAuthor {
     min-width: 0;

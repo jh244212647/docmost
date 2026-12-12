@@ -43,6 +43,7 @@ export class PageRepo {
     'pageWidth',
     'pageDensity',
     'pageFontSize',
+    'titleAlign',
     'description',
     'creatorId',
     'lastUpdatedById',

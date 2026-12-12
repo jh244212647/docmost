@@ -3,6 +3,7 @@ import { userAtom } from "@/features/user/atoms/current-user-atom.ts";
 import type {
   PageDensity,
   PageFontSize,
+  PageTitleAlign,
   PageWidth,
 } from "@/features/page/types/page.types.ts";
 
@@ -10,12 +11,14 @@ type PageViewSettings = {
   pageWidth?: PageWidth | null;
   pageDensity?: PageDensity | null;
   pageFontSize?: PageFontSize | null;
+  titleAlign?: PageTitleAlign | null;
 };
 
 export type ResolvedPageView = {
   widthMode: PageWidth;
   density: "default" | PageDensity;
   fontSize: "default" | PageFontSize;
+  titleAlign: PageTitleAlign;
 };
 
 /**
@@ -35,5 +38,6 @@ export function usePageViewSettings(
     widthMode: page?.pageWidth ?? (fullPageWidth ? "full" : "default"),
     density: page?.pageDensity ?? "default",
     fontSize: page?.pageFontSize ?? "default",
+    titleAlign: page?.titleAlign ?? "left",
   };
 }

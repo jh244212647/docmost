@@ -357,10 +357,10 @@ export class PageService {
       await this.updatePageContent(page.id, content, operation, format, user);
     }
 
-    // Page width, text density, font size and the summary line are per-document
-    // settings rather than edits: persist them on their own so changing one
-    // doesn't count as an edit (no contributor, no updatedAt bump, no
-    // title/verification invalidation).
+    // Page width, text density, font size, title alignment and the summary
+    // line are per-document settings rather than edits: persist them on their
+    // own so changing one doesn't count as an edit (no contributor, no
+    // updatedAt bump, no title/verification invalidation).
     const settings: UpdatablePage = {};
     if (
       updatePageDto.pageWidth !== undefined &&
@@ -379,6 +379,12 @@ export class PageService {
       updatePageDto.pageFontSize !== page.pageFontSize
     ) {
       settings.pageFontSize = updatePageDto.pageFontSize;
+    }
+    if (
+      updatePageDto.titleAlign !== undefined &&
+      updatePageDto.titleAlign !== page.titleAlign
+    ) {
+      settings.titleAlign = updatePageDto.titleAlign;
     }
     if (
       updatePageDto.description !== undefined &&

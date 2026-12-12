@@ -26,6 +26,7 @@ import {
   IContributor,
   PageDensity,
   PageFontSize,
+  PageTitleAlign,
   PageWidth,
 } from "@/features/page/types/page.types.ts";
 import { usePageViewSettings } from "@/features/page/hooks/use-page-view.ts";
@@ -72,6 +73,7 @@ export interface FullEditorProps {
   pageWidth?: PageWidth | null;
   pageDensity?: PageDensity | null;
   pageFontSize?: PageFontSize | null;
+  titleAlign?: PageTitleAlign | null;
   updatedAt?: Date | string;
   description?: string | null;
 }
@@ -92,6 +94,7 @@ export function FullEditor({
   pageWidth,
   pageDensity,
   pageFontSize,
+  titleAlign,
   updatedAt,
   description,
 }: FullEditorProps) {
@@ -99,11 +102,13 @@ export function FullEditor({
   const handleImageLink = useImageLinkNavigation();
   const [user] = useAtom(userAtom);
   const { data: space } = useGetSpaceBySlugQuery(spaceSlug);
-  const { widthMode, density, fontSize } = usePageViewSettings({
-    pageWidth,
-    pageDensity,
-    pageFontSize,
-  });
+  const { widthMode, density, fontSize, titleAlign: resolvedTitleAlign } =
+    usePageViewSettings({
+      pageWidth,
+      pageDensity,
+      pageFontSize,
+      titleAlign,
+    });
   const setCurrentPageEditMode = useSetAtom(currentPageEditModeAtom);
   const userPageEditMode =
     user?.settings?.preferences?.pageEditMode ?? PageEditMode.Edit;
@@ -145,6 +150,7 @@ export function FullEditor({
         fontSize === "small" && classes.fontSmall,
         fontSize === "large" && classes.fontLarge,
       )}
+      data-title-align={resolvedTitleAlign}
     >
       {showToolbar && !hasCover && (
         <div className={classes.toolbarSpacer} aria-hidden />

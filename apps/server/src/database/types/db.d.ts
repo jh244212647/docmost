@@ -384,6 +384,7 @@ export interface Pages {
   pageWidth: 'default' | 'wide' | 'a3' | 'full' | null;
   pageDensity: 'compact' | 'relaxed' | null;
   pageFontSize: 'small' | 'large' | null;
+  titleAlign: 'left' | 'center' | 'right' | null;
   description: string | null;
   position: string | null;
   slugId: string;

@@ -19,6 +19,7 @@ import LightboxView, {
 import { MicrosoftFullscreenModal } from "@/features/editor/components/microsoft/microsoft-fullscreen-modal.tsx";
 import { publicImageLink } from "./components/image/public-image-link";
 import { useImageLinkNavigation } from "./components/image/use-image-link-navigation";
+import type { PageTitleAlign } from "@/features/page/types/page.types.ts";
 
 interface PageEditorProps {
   title: string;
@@ -40,6 +41,8 @@ interface PageEditorProps {
   spaceSlug?: string;
   /** Rendered between the title and the content. */
   byline?: React.ReactNode;
+  /** Per-page title alignment; the byline follows the title. */
+  titleAlign?: PageTitleAlign | null;
   /** Set false when the consumer renders its own end matter (e.g. prev/next). */
   trailingSpace?: boolean;
   /** Opens media in the lightbox on click outside public views too. */
@@ -54,6 +57,7 @@ export default function ReadonlyPageEditor({
   shareId,
   spaceSlug,
   byline,
+  titleAlign,
   trailingSpace = true,
   withLightbox = false,
 }: PageEditorProps) {
@@ -110,17 +114,19 @@ export default function ReadonlyPageEditor({
 
   return (
     <TransclusionLookupProvider shareId={shareId} spaceSlug={spaceSlug}>
-      <div className="page-title">
-        <EditorProvider
-          editable={false}
-          immediatelyRender={true}
-          textDirection="auto"
-          extensions={titleExtensions}
-          content={title}
-        ></EditorProvider>
-      </div>
+      <div data-title-align={titleAlign ?? undefined}>
+        <div className="page-title">
+          <EditorProvider
+            editable={false}
+            immediatelyRender={true}
+            textDirection="auto"
+            extensions={titleExtensions}
+            content={title}
+          ></EditorProvider>
+        </div>
 
-      {byline}
+        {byline}
+      </div>
 
       <EditorProvider
         editable={false}

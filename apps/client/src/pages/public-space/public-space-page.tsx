@@ -79,6 +79,7 @@ export default function PublicSpacePage() {
         content={data.page.content}
         pageId={data.page.id}
         spaceSlug={spaceSlug}
+        titleAlign={data.page.titleAlign}
         byline={
           <DocsByline
             creator={showAuthor ? data.page.creator : undefined}

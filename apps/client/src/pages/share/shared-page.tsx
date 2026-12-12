@@ -87,6 +87,7 @@ export default function SharedPage() {
         content={data.page.content}
         pageId={data.page.id}
         shareId={data.share.id}
+        titleAlign={data.page.titleAlign}
         trailingSpace={false}
       />
 

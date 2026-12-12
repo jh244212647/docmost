@@ -16,6 +16,7 @@ export type ContentOperation = 'append' | 'prepend' | 'replace';
 export type PageWidth = 'default' | 'wide' | 'a3' | 'full';
 export type PageDensity = 'compact' | 'relaxed';
 export type PageFontSize = 'small' | 'large';
+export type PageTitleAlign = 'left' | 'center' | 'right';
 
 export class UpdatePageDto extends PartialType(CreatePageDto) {
   @IsString()
@@ -46,6 +47,10 @@ export class UpdatePageDto extends PartialType(CreatePageDto) {
   @IsOptional()
   @IsIn(['small', 'large'])
   pageFontSize?: PageFontSize;
+
+  @IsOptional()
+  @IsIn(['left', 'center', 'right'])
+  titleAlign?: PageTitleAlign | null;
 
   @IsOptional()
   @IsString()

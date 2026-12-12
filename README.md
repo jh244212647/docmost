@@ -48,6 +48,8 @@ To get started with Docmost, please refer to our [documentation](https://docmost
 - Markdown and keyboard shortcuts
 - Dark mode
 - Default viewing or editing mode for pages
+- Per-page title alignment (left, center, right)
+- REST API with API keys (own implementation, see [docs/api.md](docs/api.md))
 - Translations (12+ languages)
 
 ### Paid editions
@@ -59,7 +61,6 @@ To get started with Docmost, please refer to our [documentation](https://docmost
 - SCIM provisioning
 - MFA (TOTP)
 - AI (chat, writing assistant, AI answers and MCP), with cloud or local models
-- REST API
 - Full-text search in PDF and DOCX attachments
 - Confluence, DOCX and PDF import
 - Templates
@@ -95,6 +96,10 @@ All files in the following directories are licensed under the Docmost Enterprise
 In this copy the two directories above hold no code. The enterprise client code of the original
 (`apps/client/src/ee`) and its `packages/base-formula` package have been removed, and the
 licence checks in the server are unchanged.
+
+The REST API is a paid feature upstream. It is not taken from those directories here: this fork
+has its own API-key implementation (`apps/server/src/core/api-key`), described in
+[docs/api.md](docs/api.md).
 
 ### Contributing
 

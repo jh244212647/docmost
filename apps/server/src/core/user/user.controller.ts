@@ -25,6 +25,7 @@ import {
 import { UserProfileService } from './user-profile.service';
 import { UserIdDto } from './dto/user-id.dto';
 import { ProfileViewer } from './user.types';
+import { RequireSessionAuth } from '../../common/decorators/require-session-auth.decorator';
 
 @UseGuards(JwtAuthGuard)
 @Controller('users')
@@ -57,6 +58,8 @@ export class UserController {
     return { user: authUser, workspace: workspaceInfo };
   }
 
+  // Changing the account's own profile (e.g. its email) is session-only.
+  @RequireSessionAuth()
   @HttpCode(HttpStatus.OK)
   @Post('update')
   async updateUser(

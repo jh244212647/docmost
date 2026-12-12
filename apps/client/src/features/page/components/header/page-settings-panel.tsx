@@ -10,6 +10,9 @@ import {
 } from "@mantine/core";
 import {
   IconAdjustments,
+  IconAlignCenter,
+  IconAlignLeft,
+  IconAlignRight,
   IconBaselineDensityLarge,
   IconBaselineDensityMedium,
   IconBaselineDensitySmall,
@@ -29,10 +32,17 @@ import { usePageViewSettings } from "@/features/page/hooks/use-page-view.ts";
 import type {
   PageDensity,
   PageFontSize,
+  PageTitleAlign,
 } from "@/features/page/types/page.types.ts";
 import classes from "./page-settings-panel.module.css";
 
 type Tile<T extends string> = { value: T; label: string; icon: ReactNode };
+
+const TITLE_ALIGNS: Tile<PageTitleAlign>[] = [
+  { value: "left", label: "Left", icon: <IconAlignLeft size={18} /> },
+  { value: "center", label: "Center", icon: <IconAlignCenter size={18} /> },
+  { value: "right", label: "Right", icon: <IconAlignRight size={18} /> },
+];
 
 const DENSITIES: Tile<"default" | PageDensity>[] = [
   {
@@ -69,9 +79,9 @@ interface PageSettingsPanelProps {
 }
 
 /**
- * Page settings: the per-document view options (text density, font size)
- * plus the reader's own colour scheme. The page width has its own submenu
- * in the page actions menu.
+ * Page settings: the per-document view options (title alignment, text
+ * density, font size) plus the reader's own colour scheme. The page width has
+ * its own submenu in the page actions menu.
  */
 export function PageSettingsPanel({ readOnly }: PageSettingsPanelProps) {
   const { t } = useTranslation();
@@ -90,6 +100,7 @@ export function PageSettingsPanel({ readOnly }: PageSettingsPanelProps) {
   const update = (data: {
     pageDensity?: PageDensity | null;
     pageFontSize?: PageFontSize | null;
+    titleAlign?: PageTitleAlign | null;
   }) => {
     if (!page) return;
     updatePage.mutate(
@@ -148,6 +159,23 @@ export function PageSettingsPanel({ readOnly }: PageSettingsPanelProps) {
       </Popover.Target>
 
       <Popover.Dropdown className={classes.panel}>
+        <div className={classes.section}>
+          <div className={classes.label}>{t("Title alignment")}</div>
+          <div className={classes.tiles}>
+            {TITLE_ALIGNS.map((item) =>
+              tile(
+                item,
+                view.titleAlign === item.value,
+                () =>
+                  update({
+                    titleAlign: item.value === "left" ? null : item.value,
+                  }),
+                readOnly,
+              ),
+            )}
+          </div>
+        </div>
+
         <div className={classes.section}>
           <div className={classes.label}>{t("Text density")}</div>
           <div className={classes.tiles}>

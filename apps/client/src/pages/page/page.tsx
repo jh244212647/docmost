@@ -223,6 +223,7 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
               pageWidth={page.pageWidth}
               pageDensity={page.pageDensity}
               pageFontSize={page.pageFontSize}
+              titleAlign={page.titleAlign}
               updatedAt={page.updatedAt}
               description={page.description}
             />

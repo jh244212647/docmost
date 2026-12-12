@@ -5,6 +5,7 @@ import { CoverAttribution } from "@/features/page-cover/page-cover.types.ts";
 export type PageWidth = "default" | "wide" | "a3" | "full";
 export type PageDensity = "compact" | "relaxed";
 export type PageFontSize = "small" | "large";
+export type PageTitleAlign = "left" | "center" | "right";
 
 export interface IPage {
   id: string;
@@ -29,6 +30,7 @@ export interface IPage {
   pageWidth?: PageWidth | null;
   pageDensity?: PageDensity | null;
   pageFontSize?: PageFontSize | null;
+  titleAlign?: PageTitleAlign | null;
   description?: string | null;
   hasChildren: boolean;
   canEdit?: boolean;
@@ -102,6 +104,7 @@ export interface IPageInput {
   pageWidth?: PageWidth;
   pageDensity?: PageDensity | null;
   pageFontSize?: PageFontSize | null;
+  titleAlign?: PageTitleAlign | null;
   description?: string | null;
   isLocked: boolean;
 }

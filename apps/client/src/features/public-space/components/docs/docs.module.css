@@ -666,6 +666,15 @@
   color: var(--docs-muted);
 }
 
+/* The byline follows the page's title alignment (set on the editor's wrapper). */
+[data-title-align="center"] .byline {
+  justify-content: center;
+}
+
+[data-title-align="right"] .byline {
+  justify-content: flex-end;
+}
+
 .bylineAuthor {
   display: inline-flex;
   align-items: center;

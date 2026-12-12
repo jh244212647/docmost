@@ -10,6 +10,7 @@ import {
   IconBrush,
   IconWorld,
   IconPlug,
+  IconKey,
 } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router-dom";
 import classes from "./settings.module.css";
@@ -73,6 +74,7 @@ const groupedData: DataGroup[] = [
         role: "admin",
       },
       { label: "Public sharing", icon: IconWorld, path: "/settings/sharing" },
+      { label: "API keys", icon: IconKey, path: "/settings/api-keys" },
       {
         label: "Integrations",
         icon: IconPlug,
