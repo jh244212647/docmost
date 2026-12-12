@@ -32,7 +32,6 @@ import { getAppUrl } from "@/lib/config.ts";
 import { extractPageSlugId } from "@/lib";
 import { useTreeMutation } from "@/features/page/tree/hooks/use-tree-mutation.ts";
 import { useDeletePageModal } from "@/features/page/hooks/use-delete-page-modal.tsx";
-import { PageWidthToggle } from "@/features/user/components/page-width-pref.tsx";
 import { Trans, useTranslation } from "react-i18next";
 import ExportModal from "@/components/common/export-modal";
 import { getPageHTML, htmlToMarkdown } from "@docmost/editor-ext";
@@ -47,11 +46,8 @@ import MovePageModal from "@/features/page/components/move-page-modal.tsx";
 import PageAttachmentsModal from "@/features/attachments/components/page-attachments-modal.tsx";
 import PresentationModal from "@/features/editor/components/presentation/presentation-modal.tsx";
 import { useTimeAgo } from "@/hooks/use-time-ago.tsx";
-import { PageShareModal } from "@/ee/page-permission";
-import {
-  PageVerificationMenuItem,
-  PageVerificationModal,
-} from "@/ee/page-verification";
+import ShareModal from "@/features/share/components/share-modal.tsx";
+import { PageWidthPicker } from "@/features/page/components/header/page-width-picker.tsx";
 import {
   useFavoriteIds,
   useAddFavoriteMutation,
@@ -63,8 +59,6 @@ import {
   useWatchPageMutation,
   useUnwatchPageMutation,
 } from "@/features/page/queries/watcher-query";
-import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
-import { usePrintBlockReason } from "@/ee/security/hooks/use-disable-print.ts";
 
 interface PageHeaderMenuProps {
   readOnly?: boolean;
@@ -116,10 +110,10 @@ export default function PageHeaderMenu({ readOnly }: PageHeaderMenuProps) {
       <ConnectionWarning />
 
       {!readOnly && !page?.isBase && (
-        <PageEditModeToggle pageId={page?.id} />
+        <PageEditModeToggle />
       )}
 
-      <PageShareModal readOnly={readOnly} />
+      <ShareModal readOnly={!!readOnly} />
 
       <Tooltip label={t("Comments")} openDelay={250} withArrow>
         <ActionIcon
@@ -161,11 +155,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
   const { data: page, isLoading } = usePageQuery({
     pageId: extractPageSlugId(pageSlug),
   });
-  const { exportDisabled, exportDisabledLabel } = useExportDisabled(
-    page?.space?.slug,
-  );
-  // also set by bases and synced blocks embedded from other spaces
-  const printBlockReason = usePrintBlockReason();
   const { openDeleteModal } = useDeletePageModal();
   const { handleDelete } = useTreeMutation(page?.spaceId ?? "");
   const [exportOpened, { open: openExportModal, close: closeExportModal }] =
@@ -173,10 +162,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
   const [
     movePageModalOpened,
     { open: openMovePageModal, close: closeMoveSpaceModal },
-  ] = useDisclosure(false);
-  const [
-    verificationOpened,
-    { open: openVerificationModal, close: closeVerificationModal },
   ] = useDisclosure(false);
   const [
     attachmentsOpened,
@@ -229,6 +214,8 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
 
   const yjsSynced = useAtomValue(yjsSyncedAtom);
   const [presentationContent, setPresentationContent] = useState<Content>(null);
+  // Controlled so that choosing a width in the submenu can close the menu.
+  const [menuOpened, setMenuOpened] = useState(false);
 
   const handleOpenPresentation = () => {
     const liveContent =
@@ -252,6 +239,8 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
   return (
     <>
       <Menu
+        opened={menuOpened}
+        onChange={setMenuOpened}
         shadow="xl"
         position="bottom-end"
         offset={20}
@@ -270,6 +259,26 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
         </Menu.Target>
 
         <Menu.Dropdown>
+          {!readOnly && !page?.isBase && (
+            <Menu.Sub>
+              <Menu.Sub.Target>
+                <Menu.Sub.Item
+                  leftSection={<IconArrowsHorizontal size={16} />}
+                  // a click must not close the menu: the tiles are in the submenu
+                  closeMenuOnClick={false}
+                >
+                  {t("Page width")}
+                </Menu.Sub.Item>
+              </Menu.Sub.Target>
+              <Menu.Sub.Dropdown style={{ width: 320 }}>
+                <PageWidthPicker
+                  pageId={extractPageSlugId(pageSlug)}
+                  onChange={() => setMenuOpened(false)}
+                />
+              </Menu.Sub.Dropdown>
+            </Menu.Sub>
+          )}
+
           <Menu.Item
             leftSection={<IconLink size={16} />}
             onClick={handleCopyLink}
@@ -278,21 +287,12 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
           </Menu.Item>
 
           {!page?.isBase && (
-            <Tooltip
-              label={exportDisabledLabel}
-              disabled={!exportDisabled}
-              position="left"
-              withArrow
+            <Menu.Item
+              leftSection={<IconMarkdown size={16} />}
+              onClick={handleCopyAsMarkdown}
             >
-              <Menu.Item
-                leftSection={<IconMarkdown size={16} />}
-                onClick={exportDisabled ? undefined : handleCopyAsMarkdown}
-                data-disabled={exportDisabled || undefined}
-                aria-disabled={exportDisabled || undefined}
-              >
-                {t("Copy as Markdown")}
-              </Menu.Item>
-            </Tooltip>
+              {t("Copy as Markdown")}
+            </Menu.Item>
           )}
 
           <Menu.Item
@@ -321,14 +321,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
           {!page?.isBase && <Menu.Divider />}
 
           {!page?.isBase && (
-            <Menu.Item leftSection={<IconArrowsHorizontal size={16} />}>
-              <Group wrap="nowrap">
-                <PageWidthToggle label={t("Full width")} />
-              </Group>
-            </Menu.Item>
-          )}
-
-          {!page?.isBase && (
             <Menu.Item
               leftSection={<IconHistory size={16} />}
               onClick={openHistoryModal}
@@ -355,13 +347,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
             </Menu.Item>
           )}
 
-          {!readOnly && !page?.isBase && (
-            <PageVerificationMenuItem
-              pageId={page?.id}
-              onClick={openVerificationModal}
-            />
-          )}
-
           <Menu.Divider />
 
           {!readOnly && (
@@ -373,37 +358,19 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
             </Menu.Item>
           )}
 
-          <Tooltip
-            label={exportDisabledLabel}
-            disabled={!exportDisabled}
-            position="left"
-            withArrow
+          <Menu.Item
+            leftSection={<IconFileExport size={16} />}
+            onClick={openExportModal}
           >
-            <Menu.Item
-              leftSection={<IconFileExport size={16} />}
-              onClick={exportDisabled ? undefined : openExportModal}
-              data-disabled={exportDisabled || undefined}
-              aria-disabled={exportDisabled || undefined}
-            >
-              {t("Export")}
-            </Menu.Item>
-          </Tooltip>
+            {t("Export")}
+          </Menu.Item>
 
-          <Tooltip
-            label={printBlockReason}
-            disabled={!printBlockReason}
-            position="left"
-            withArrow
+          <Menu.Item
+            leftSection={<IconPrinter size={16} />}
+            onClick={handlePrint}
           >
-            <Menu.Item
-              leftSection={<IconPrinter size={16} />}
-              onClick={printBlockReason ? undefined : handlePrint}
-              data-disabled={printBlockReason ? true : undefined}
-              aria-disabled={printBlockReason ? true : undefined}
-            >
-              {t("Print PDF")}
-            </Menu.Item>
-          </Tooltip>
+            {t("Print PDF")}
+          </Menu.Item>
 
           {!readOnly && (
             <>
@@ -474,12 +441,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
         currentSpaceSlug={spaceSlug}
         onClose={closeMoveSpaceModal}
         open={movePageModalOpened}
-      />
-
-      <PageVerificationModal
-        pageId={page.id}
-        opened={verificationOpened}
-        onClose={closeVerificationModal}
       />
 
       <PageAttachmentsModal

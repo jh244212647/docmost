@@ -381,6 +381,10 @@ export interface Pages {
   isLocked: Generated<boolean>;
   lastUpdatedById: string | null;
   parentPageId: string | null;
+  pageWidth: 'default' | 'wide' | 'a3' | 'full' | null;
+  pageDensity: 'compact' | 'relaxed' | null;
+  pageFontSize: 'small' | 'large' | null;
+  description: string | null;
   position: string | null;
   slugId: string;
   spaceId: string;

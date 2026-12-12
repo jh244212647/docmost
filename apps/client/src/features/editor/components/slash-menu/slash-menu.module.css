@@ -1,28 +1,97 @@
+/* One row of the list: a coloured line icon and the block's name. */
 .menuBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  padding: 4px;
-  margin-bottom: 2px;
-  color: var(--mantine-color-text);
-  border-radius: var(--mantine-radius-sm);
+  height: 36px;
+  padding: 0 8px;
+  color: var(--editor-text-color);
+  border-radius: 6px;
 
   &:hover {
     @mixin light {
-      background: var(--mantine-color-gray-2);
+      background: var(--doc-surface);
     }
 
     @mixin dark {
-      background: var(--mantine-color-gray-light);
+      background: var(--mantine-color-dark-5);
     }
+  }
+}
+
+/* One cell of the grid of basic blocks: the icon alone. */
+.gridBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  color: var(--editor-text-color);
+  border-radius: 6px;
+
+  &:hover {
+    @mixin light {
+      background: var(--doc-surface);
+    }
+
+    @mixin dark {
+      background: var(--mantine-color-dark-5);
+    }
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.groupLabel {
+  padding: 8px 8px 4px;
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  /* each section has its own colour, as in the reference menus */
+  --menu-icon: light-dark(var(--doc-text-secondary), var(--mantine-color-dark-1));
+  color: var(--menu-icon);
+
+  &[data-group="basic"] {
+    --menu-icon: currentColor;
+  }
+
+  &[data-group="common"],
+  &[data-group="pages"] {
+    --menu-icon: light-dark(#1556ef, #6aa1ff);
+  }
+
+  &[data-group="layout"],
+  &[data-group="template"] {
+    --menu-icon: light-dark(#7b3fe4, #a98bff);
+  }
+
+  &[data-group="bases"] {
+    --menu-icon: light-dark(#0f9d8a, #4fd1b5);
+  }
+
+  &[data-group="drawing"] {
+    --menu-icon: light-dark(#e8820c, #ffb84d);
+  }
+
+  &[data-group="integrations"] {
+    --menu-icon: light-dark(#646a73, #9aa0a6);
   }
 }
 
 .selectedItem {
   @mixin light {
-    background: var(--mantine-color-gray-2);
+    background: var(--doc-surface);
   }
 
   @mixin dark {
-    background: var(--mantine-color-gray-light);
+    background: var(--mantine-color-dark-5);
   }
 }
 

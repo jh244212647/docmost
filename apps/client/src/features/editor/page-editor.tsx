@@ -56,6 +56,7 @@ import TableMenu from "@/features/editor/components/table/table-menu.tsx";
 import { TableHandlesLayer } from "@/features/editor/components/table/handle/table-handles-layer";
 import ImageMenu from "@/features/editor/components/image/image-menu.tsx";
 import CalloutMenu from "@/features/editor/components/callout/callout-menu.tsx";
+import DocButtonMenu from "@/features/editor/components/doc-button/doc-button-menu.tsx";
 import VideoMenu from "@/features/editor/components/video/video-menu.tsx";
 import PdfMenu from "@/features/editor/components/pdf/pdf-menu.tsx";
 import LightboxView, {
@@ -84,9 +85,7 @@ import { searchSpotlight } from "@/features/search/constants.ts";
 import { useEditorScroll } from "./hooks/use-editor-scroll";
 import { usePageYdoc } from "./hooks/use-page-ydoc";
 import { useDestroyEditorBeforeChildren } from "./hooks/use-destroy-editor-before-children";
-import { EditorAiMenu } from "@/ee/ai/components/editor/ai-menu/ai-menu";
-import { usePageEditMode, usePageSyncPermission } from "@/ee/page-verification/hooks/use-page-edit-mode";
-import { unlockedVerifiedPageIdAtom } from "@/ee/page-verification/atoms/page-edit-lock-atom";
+import { usePageEditMode } from "@/features/user/hooks/use-page-edit-mode";
 import { EditorLinkMenu } from "@/features/editor/components/link/link-menu";
 import ColumnsMenu from "@/features/editor/components/columns/columns-menu.tsx";
 import { IntegrationPasteMenu } from "@/features/editor/components/integration-link/integration-paste-menu.tsx";
@@ -130,7 +129,6 @@ export default function PageEditor({
   const [roomDeniedWrite, setRoomDeniedWrite] = useState(false);
   const handledWriteRefusal = useRef(false);
   const reconnecting = useRef(false);
-  const setUnlockedPage = useSetAtom(unlockedVerifiedPageIdAtom);
   const onStorageError = useCallback(() => {
     notifications.show({
       id: "page-local-save-error",
@@ -141,10 +139,10 @@ export default function PageEditor({
       ),
     });
   }, [t]);
-  const { editMode, isCheckingLock, isLocked } = usePageEditMode(pageId);
-  const verifiedReadOnly = isLocked && editMode === PageEditMode.Read;
-  const canReplayDrafts = editable && !roomDeniedWrite && !isCheckingLock && editMode === PageEditMode.Edit;
-  const localDoc = usePageYdoc(pageId, user?.id, onStorageError, canReplayDrafts, verifiedReadOnly);
+  const { editMode } = usePageEditMode();
+  const canReplayDrafts =
+    editable && !roomDeniedWrite && editMode === PageEditMode.Edit;
+  const localDoc = usePageYdoc(pageId, user?.id, onStorageError, canReplayDrafts);
   const canMountEditor = Boolean(hasCollabToken && user && localDoc);
   const showStatic =
     !canMountEditor ||
@@ -229,11 +227,7 @@ export default function PageEditor({
             token={collabQuery.token}
             flushDelay={500}
             onOpen={() => {
-              if (!reconnecting.current) return;
               reconnecting.current = false;
-              setUnlockedPage((current) => current === pageId ? null : current);
-              void queryClient.invalidateQueries({ queryKey: ["entitlements"], exact: true });
-              void queryClient.invalidateQueries({ queryKey: ["page-verification-info", pageId], exact: true });
             }}
             onStateless={handleStateless}
             onAuthenticationFailed={handleAuthenticationFailed}
@@ -330,16 +324,20 @@ function CollabPageEditor({
   const { pageSlug } = useParams();
   const [searchParams] = useSearchParams();
   const slugId = extractPageSlugId(pageSlug);
-  const { editMode, isCheckingLock, retryingVerification } = usePageEditMode(pageId);
-  const canPublish = usePageSyncPermission(pageId);
-  useLayoutEffect(() => getCollabSocket().bindRoom(provider, canPublish, cache), [pageId, provider, cache]);
-  // Edits held back during a lock check go out as soon as it settles.
+  const { editMode } = usePageEditMode();
+  useLayoutEffect(
+    () => getCollabSocket().bindRoom(provider, () => true, cache),
+    [pageId, provider, cache],
+  );
+  // Edits held back while the socket was down go out as soon as it is back.
   useEffect(() => {
     getCollabSocket().resume(provider);
-  }, [provider, isCheckingLock, retryingVerification, editMode, isRemoteSynced]);
+  }, [provider, isRemoteSynced]);
   const canType =
-    !showStatic && editable && editMode === PageEditMode.Edit &&
-    !isCheckingLock && (!requiresConnection || isRemoteSynced);
+    !showStatic &&
+    editable &&
+    editMode === PageEditMode.Edit &&
+    (!requiresConnection || isRemoteSynced);
 
   useHocuspocusEvent("synced", ({ state }) => setIsRemoteSynced(state));
   useHocuspocusEvent("status", ({ status }) => {
@@ -596,7 +594,6 @@ function CollabPageEditor({
         <MicrosoftFullscreenModal />
         {editor && canType && editorIsEditable && (
           <div>
-            <EditorAiMenu editor={editor} />
             <EditorLinkMenu editor={editor} />
             <EditorBubbleMenu editor={editor} />
             <TableMenu editor={editor} />
@@ -605,6 +602,7 @@ function CollabPageEditor({
             <VideoMenu editor={editor} />
             <PdfMenu editor={editor} />
             <CalloutMenu editor={editor} />
+            <DocButtonMenu editor={editor} />
             <ExcalidrawMenu editor={editor} />
             <DrawioMenu editor={editor} />
             <ColumnsMenu editor={editor} />

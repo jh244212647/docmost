@@ -10,15 +10,16 @@ import { ActionIcon, Tooltip } from "@mantine/core";
 import clsx from "clsx";
 import {
   IconAlertTriangleFilled,
+  IconBulbFilled,
   IconCircleCheckFilled,
   IconCircleXFilled,
   IconInfoCircleFilled,
   IconMoodSmile,
-  IconNotes,
 } from "@tabler/icons-react";
 import { CalloutType, isEditorReady, isTextSelected } from "@docmost/editor-ext";
 import { useTranslation } from "react-i18next";
 import EmojiPicker from "@/components/ui/emoji-picker.tsx";
+import { CalloutColors } from "@/features/editor/components/callout/callout-colors.tsx";
 import classes from "../common/toolbar-menu.module.css";
 
 export function CalloutMenu({ editor }: EditorMenuProps) {
@@ -157,7 +158,7 @@ export function CalloutMenu({ editor }: EditorMenuProps) {
             variant="subtle"
             className={clsx({ [classes.active]: editorState?.isNote })}
           >
-            <IconNotes size={18} color="var(--mantine-color-grape-5)" />
+            <IconBulbFilled size={18} color="var(--mantine-color-grape-5)" />
           </ActionIcon>
         </Tooltip>
 
@@ -213,6 +214,10 @@ export function CalloutMenu({ editor }: EditorMenuProps) {
             variant: "subtle",
           }}
         />
+
+        <div className={classes.divider} />
+
+        <CalloutColors editor={editor} />
       </div>
     </NodeBubbleMenu>
   );

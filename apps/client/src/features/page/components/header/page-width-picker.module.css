@@ -1,0 +1,92 @@
+.tiles {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 8px 4px 6px;
+  border: 1px solid light-dark(var(--doc-line), var(--mantine-color-dark-4));
+  border-radius: 8px;
+  background-color: light-dark(
+    var(--mantine-color-white),
+    var(--mantine-color-dark-6)
+  );
+  color: light-dark(var(--doc-text-secondary), var(--mantine-color-dark-1));
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+
+  &:hover {
+    background-color: light-dark(
+      var(--doc-surface),
+      var(--mantine-color-dark-5)
+    );
+  }
+
+  &[data-active] {
+    border-color: light-dark(var(--doc-link), var(--mantine-color-blue-4));
+    color: light-dark(var(--doc-link), var(--mantine-color-blue-2));
+  }
+}
+
+/* A little page; the lines show the width of the text column. */
+.thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 44px;
+  height: 32px;
+  border-radius: 4px;
+  background-color: light-dark(
+    var(--doc-surface),
+    var(--mantine-color-dark-5)
+  );
+
+  i {
+    display: block;
+    height: 2px;
+    border-radius: 1px;
+    background-color: light-dark(#c4c8cf, var(--mantine-color-dark-2));
+  }
+
+  &[data-width="default"] i {
+    width: 16px;
+  }
+
+  &[data-width="wide"] i {
+    width: 24px;
+  }
+
+  &[data-width="a3"] i {
+    width: 20px;
+  }
+
+  &[data-width="full"] i {
+    width: 34px;
+  }
+
+  /* A3 is a taller sheet than the screen-shaped widths. */
+  &[data-width="a3"] {
+    height: 38px;
+    margin-bottom: -6px;
+  }
+}
+
+.tile[data-active] .thumb {
+  background-color: light-dark(var(--doc-accent-tint), #16263b);
+
+  i {
+    background-color: light-dark(var(--doc-link), var(--mantine-color-blue-4));
+  }
+}

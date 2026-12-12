@@ -5,25 +5,28 @@
   );
 }
 
+/* Outline rows: quiet grey text, the section being read in blue with a bar
+   at the leading edge. The bar sits on the panel's edge, not on the text. */
 .link {
   outline: none;
   cursor: pointer;
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
+  min-height: 32px;
   text-align: start;
   word-wrap: break-word;
   background-color: transparent;
-  color: var(--mantine-color-text);
+  color: light-dark(var(--doc-text-secondary), var(--mantine-color-dark-1));
   font-size: var(--mantine-font-size-sm);
   line-height: var(--mantine-line-height-sm);
-  padding: 6px;
-  border-top-right-radius: var(--mantine-radius-sm);
-  border-bottom-right-radius: var(--mantine-radius-sm);
+  padding: 4px 8px;
   border: none;
+  border-left: 2px solid transparent;
 
   @mixin hover {
     background-color: light-dark(
-      var(--mantine-color-gray-2),
+      var(--doc-surface),
       var(--mantine-color-dark-6)
     );
   }
@@ -38,22 +41,11 @@
 
 .linkActive {
   font-weight: 500;
-  border-left-color: light-dark(
-    var(--mantine-color-grey-5),
-    var(--mantine-color-grey-3)
-  );
-  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  border-left-color: light-dark(var(--doc-link), var(--mantine-color-blue-4));
+  color: light-dark(var(--doc-link), var(--mantine-color-blue-2));
 
   &,
   &:hover {
-    background-color: light-dark(
-      var(--mantine-color-gray-3),
-      var(--mantine-color-dark-5)
-    ) !important;
+    background-color: transparent !important;
   }
-}
-
-
-.leftBorder {
-  border-left: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
 }

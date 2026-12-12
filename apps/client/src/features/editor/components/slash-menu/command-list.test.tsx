@@ -1,8 +1,6 @@
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { createStore, Provider } from "jotai";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { entitlementAtom } from "@/ee/entitlement/entitlement-atom";
 import { insertBaseEmbedBlock } from "@/features/editor/components/base-embed/insert-base-embed";
 import CommandList from "./command-list";
 import { getSuggestionItems } from "./menu-items";
@@ -43,45 +41,38 @@ beforeAll(() => {
 const range = { from: 1, to: 2 };
 const editor = { isDestroyed: false };
 
-const renderTimeline = (features: string[]) => {
-  const store = createStore();
-  store.set(entitlementAtom, { tier: "enterprise", features } as any);
+const renderItem = (query: string, name: RegExp) => {
   const command = vi.fn((item) => item.command({ editor, range }));
-  const items = getSuggestionItems({ query: "timeline" });
+  const items = getSuggestionItems({ query });
   render(
-    <Provider store={store}>
-      <MantineProvider>
-        <CommandList
-          items={items}
-          command={command}
-          editor={editor}
-          range={range}
-        />
-      </MantineProvider>
-    </Provider>,
+    <MantineProvider>
+      <CommandList
+        items={items}
+        command={command}
+        editor={editor}
+        range={range}
+      />
+    </MantineProvider>,
   );
-  return {
-    command,
-    option: screen.getByRole("option", { name: /Timeline/ }),
-  };
+  return { command, option: screen.getByRole("option", { name }) };
 };
 
-describe("slash menu timeline item", () => {
-  it("is disabled with the upgrade badge without the timeline feature", () => {
-    const { option, command } = renderTimeline(["bases"]);
-    expect(option.getAttribute("aria-disabled")).toBe("true");
-    expect(within(option).queryByText("Upgrade")).not.toBeNull();
-    fireEvent.click(option);
-    expect(command).not.toHaveBeenCalled();
-  });
-
-  it("inserts a timeline base when both features are present", () => {
-    const { option } = renderTimeline(["bases", "bases:timeline"]);
-    expect(option.getAttribute("aria-disabled")).toBe("false");
+describe("slash menu base items", () => {
+  it.each([
+    { query: "kanban", name: /Kanban/, viewType: "kanban" },
+    { query: "gantt", name: /Gantt/, viewType: "gantt" },
+  ])("inserts a $viewType base from /$query", ({ query, name, viewType }) => {
+    const { option } = renderItem(query, name);
     fireEvent.click(option);
     expect(insertBaseEmbedBlock).toHaveBeenCalledWith(editor, {
       range,
-      template: "timeline",
+      viewType,
     });
+  });
+
+  it("inserts a grid base from /base", () => {
+    const { option } = renderItem("base", /Base \(Inline\)/);
+    fireEvent.click(option);
+    expect(insertBaseEmbedBlock).toHaveBeenCalledWith(editor, { range });
   });
 });

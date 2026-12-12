@@ -11,6 +11,8 @@ import type { Node, ResolvedPos } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
 import { hasTabsBlock } from "@docmost/editor-ext";
 
+const LIST_ITEM_TYPES = new Set(["listItem", "taskItem"]);
+
 export interface GlobalDragHandleOptions {
   /**
    * The width of the drag handle
@@ -39,6 +41,12 @@ export interface GlobalDragHandleOptions {
   customNodes: string[];
 
   atomNodes: string[];
+
+  /**
+   * Opens the insert menu with the caret at `pos`, for the plus button.
+   * Without it the plus button does nothing.
+   */
+  openPlusMenu?: (view: EditorView, pos: number) => void;
 }
 function absoluteRect(node: Element) {
   const data = node.getBoundingClientRect();
@@ -130,10 +138,20 @@ function nodePosAtDOM(
   options: GlobalDragHandleOptions,
 ) {
   const boundingRect = node.getBoundingClientRect();
+  const left = boundingRect.left + 50 + options.dragHandleWidth;
+
+  // The first line of the block, one pixel below its top edge. A block that
+  // is a line itself (a divider) has nothing there: the position found is
+  // not inside any block, which the editor reports as -1. So the middle of
+  // the box is tried as well; without this the plus button next to a divider
+  // does nothing.
+  const firstLine = view.posAtCoords({ left, top: boundingRect.top + 1 })
+    ?.inside;
+  if (firstLine != null && firstLine >= 0) return firstLine;
 
   return view.posAtCoords({
-    left: boundingRect.left + 50 + options.dragHandleWidth,
-    top: boundingRect.top + 1,
+    left,
+    top: boundingRect.top + boundingRect.height / 2,
   })?.inside;
 }
 
@@ -470,17 +488,93 @@ export function DragHandlePlugin(
   }
 
   let dragHandleElement: HTMLElement | null = null;
+  let plusHandleElement: HTMLElement | null = null;
+  // The block the pointer is over, kept so the plus button knows where to
+  // insert without having to hit-test the click position again.
+  let hoveredNode: Element | null = null;
 
   function hideDragHandle() {
     if (dragHandleElement) {
       dragHandleElement.classList.add("hide");
     }
+    if (plusHandleElement) {
+      plusHandleElement.classList.add("hide");
+    }
+    hoveredNode = null;
   }
 
   function showDragHandle() {
     if (dragHandleElement) {
       dragHandleElement.classList.remove("hide");
     }
+    if (plusHandleElement) {
+      plusHandleElement.classList.remove("hide");
+    }
+  }
+
+  /**
+   * Opens the insert menu for the hovered block, with the caret at the start
+   * of the block itself when it holds text or is a list item, otherwise in a
+   * new paragraph right after it. Nothing is inserted to open the menu: it
+   * opens on the caret.
+   */
+  function openInsertMenu(view: EditorView) {
+    const node = hoveredNode;
+    if (!node || !view.editable) return;
+
+    let pos = nodePosAtDOM(node, view, options);
+    if (pos == null || pos < 0) return;
+    pos = calcNodePos(pos, view);
+
+    const { state } = view;
+
+    // A block inside a table adds below the whole table, not inside a cell.
+    const $pos = state.doc.resolve(pos);
+    for (let depth = $pos.depth; depth > 0; depth--) {
+      if ($pos.node(depth).type.name === "table") {
+        pos = $pos.before(depth);
+        break;
+      }
+    }
+
+    const block = state.doc.nodeAt(pos);
+    if (!block) return;
+
+    let tr = state.tr;
+    let caret: number;
+    if (block.isTextblock && !block.type.spec.code) {
+      // Start of the text block. Code blocks are left alone: the slash menu
+      // is disabled inside them, so a slash there would just sit there.
+      caret = pos + 1;
+    } else if (
+      LIST_ITEM_TYPES.has(block.type.name) &&
+      block.firstChild?.isTextblock
+    ) {
+      // Start of the list item's first paragraph.
+      caret = pos + 2;
+    } else {
+      const paragraphType = state.schema.nodes.paragraph;
+      const insertPos = pos + block.nodeSize;
+      const $insert = state.doc.resolve(insertPos);
+      if (
+        !paragraphType ||
+        !$insert.parent.canReplaceWith(
+          $insert.index(),
+          $insert.index(),
+          paragraphType,
+        )
+      ) {
+        return;
+      }
+      tr = tr.insert(insertPos, paragraphType.create());
+      caret = insertPos + 1;
+    }
+
+    tr = tr.setSelection(TextSelection.create(tr.doc, caret));
+    // the new paragraph, when one was needed, goes in before the menu opens
+    if (tr.docChanged) view.dispatch(tr);
+    options.openPlusMenu?.(view, caret);
+    view.focus();
   }
 
   function hideHandleOnEditorOut(event: MouseEvent) {
@@ -489,7 +583,8 @@ export function DragHandlePlugin(
       const relatedTarget = event.relatedTarget as HTMLElement;
       const isInsideEditor =
         relatedTarget?.classList.contains("tiptap") ||
-        relatedTarget?.classList.contains("drag-handle");
+        relatedTarget?.classList.contains("drag-handle") ||
+        relatedTarget?.classList.contains("plus-handle");
 
       if (isInsideEditor) return;
     }
@@ -530,11 +625,27 @@ export function DragHandlePlugin(
       dragHandleElement.addEventListener("dragstart", onDragHandleDragStart);
       dragHandleElement.addEventListener("dragend", onDragHandleDragEnd);
 
+      plusHandleElement = document.createElement("div");
+      plusHandleElement.classList.add("plus-handle", "hide");
+      plusHandleElement.dataset.plusHandle = "";
+      plusHandleElement.setAttribute("role", "button");
+      plusHandleElement.setAttribute("aria-label", "Insert block");
+
+      function onPlusHandleMouseDown(e: MouseEvent) {
+        // Prevent the default so the editor keeps its selection and focus.
+        e.preventDefault();
+        e.stopPropagation();
+        openInsertMenu(view);
+      }
+
+      plusHandleElement.addEventListener("mousedown", onPlusHandleMouseDown);
+
       hideDragHandle();
 
       if (!handleBySelector) {
         view?.dom?.parentElement?.appendChild(dragHandleElement);
       }
+      view?.dom?.parentElement?.appendChild(plusHandleElement);
       view?.dom?.parentElement?.addEventListener(
         "mouseout",
         hideHandleOnEditorOut,
@@ -555,6 +666,12 @@ export function DragHandlePlugin(
             onDragHandleDragStart,
           );
           dragHandleElement = null;
+          plusHandleElement?.removeEventListener(
+            "mousedown",
+            onPlusHandleMouseDown,
+          );
+          plusHandleElement?.remove();
+          plusHandleElement = null;
           view?.dom?.parentElement?.removeEventListener(
             "mouseout",
             hideHandleOnEditorOut,
@@ -594,6 +711,8 @@ export function DragHandlePlugin(
             return;
           }
 
+          hoveredNode = node;
+
           const isCustomNode = isCustomNodeDOM(node, options);
 
           // Custom nodes pin the handle to the inner NodeViewWrapper's top-left:
@@ -611,6 +730,10 @@ export function DragHandlePlugin(
             if (!dragHandleElement) return;
             dragHandleElement.style.left = `${innerRect.left + 4}px`;
             dragHandleElement.style.top = `${innerRect.top + 4}px`;
+            if (plusHandleElement) {
+              plusHandleElement.style.left = `${innerRect.left - 24}px`;
+              plusHandleElement.style.top = `${innerRect.top + 4}px`;
+            }
             showDragHandle();
             return;
           }
@@ -643,6 +766,11 @@ export function DragHandlePlugin(
 
           dragHandleElement.style.left = `${rect.left - rect.width}px`;
           dragHandleElement.style.top = `${rect.top}px`;
+          if (plusHandleElement) {
+            // 24px wide, with a 2px gap to the grip
+            plusHandleElement.style.left = `${rect.left - rect.width - 26}px`;
+            plusHandleElement.style.top = `${rect.top}px`;
+          }
           showDragHandle();
         },
         keydown: () => {
@@ -747,6 +875,7 @@ const GlobalDragHandle = Extension.create({
       excludedTags: [],
       customNodes: [],
       atomNodes: [],
+      openPlusMenu: undefined,
     };
   },
 
@@ -760,6 +889,7 @@ const GlobalDragHandle = Extension.create({
         excludedTags: this.options.excludedTags,
         customNodes: this.options.customNodes,
         atomNodes: this.options.atomNodes,
+        openPlusMenu: this.options.openPlusMenu,
       }),
     ];
   },

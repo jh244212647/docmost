@@ -1,13 +1,11 @@
 import { EditorSpaceContext } from "@/features/editor/components/recently-updated/editor-space-context";
 import classes from "@/features/editor/styles/editor.module.css";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { TitleEditor } from "@/features/editor/title-editor";
 import PageEditor from "@/features/editor/page-editor";
 import { useImageLinkNavigation } from "./components/image/use-image-link-navigation";
 import {
   ActionIcon,
-  Alert,
-  Button,
   Container,
   Divider,
   Group,
@@ -22,13 +20,16 @@ import { useAtom, useSetAtom } from "jotai";
 import { userAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { CustomAvatar } from "@/components/ui/custom-avatar.tsx";
 import { UserProfilePopover } from "@/features/user/components/user-profile-popover";
-import {
-  PageVerificationBadge,
-  usePageEditLockSync,
-  usePageEditMode,
-} from "@/ee/page-verification";
+import { usePageEditMode } from "@/features/user/hooks/use-page-edit-mode";
 import { useTranslation } from "react-i18next";
-import { IContributor } from "@/features/page/types/page.types.ts";
+import {
+  IContributor,
+  PageDensity,
+  PageFontSize,
+  PageWidth,
+} from "@/features/page/types/page.types.ts";
+import { usePageViewSettings } from "@/features/page/hooks/use-page-view.ts";
+import { PageSummary } from "@/features/editor/components/page-summary.tsx";
 import { PageEditMode } from "@/features/user/types/user.types.ts";
 import { useAsideTriggerProps } from "@/hooks/use-toggle-aside.tsx";
 import { DeletedPageBanner } from "@/features/page/trash/components/deleted-page-banner.tsx";
@@ -38,6 +39,8 @@ import clsx from "clsx";
 import { currentPageEditModeAtom } from "@/features/editor/atoms/editor-atoms.ts";
 import { EmptyPageGetStarted } from "@/features/editor/components/empty-page/empty-page-get-started";
 import { AddCoverButton } from "@/features/page-cover/components/add-cover-button.tsx";
+import { useTimeAgo } from "@/hooks/use-time-ago.tsx";
+import { isToday, isYesterday } from "date-fns";
 
 const MemoizedTitleEditor = React.memo(TitleEditor);
 const MemoizedPageEditor = React.memo(PageEditor);
@@ -66,6 +69,11 @@ export interface FullEditorProps {
   canComment?: boolean;
   hasCover?: boolean;
   showToolbar: boolean;
+  pageWidth?: PageWidth | null;
+  pageDensity?: PageDensity | null;
+  pageFontSize?: PageFontSize | null;
+  updatedAt?: Date | string;
+  description?: string | null;
 }
 
 export function FullEditor({
@@ -81,25 +89,37 @@ export function FullEditor({
   canComment,
   hasCover,
   showToolbar,
+  pageWidth,
+  pageDensity,
+  pageFontSize,
+  updatedAt,
+  description,
 }: FullEditorProps) {
   const { t } = useTranslation();
   const handleImageLink = useImageLinkNavigation();
   const [user] = useAtom(userAtom);
   const { data: space } = useGetSpaceBySlugQuery(spaceSlug);
-  const fullPageWidth = user?.settings?.preferences?.fullPageWidth;
+  const { widthMode, density, fontSize } = usePageViewSettings({
+    pageWidth,
+    pageDensity,
+    pageFontSize,
+  });
   const setCurrentPageEditMode = useSetAtom(currentPageEditModeAtom);
   const userPageEditMode =
     user?.settings?.preferences?.pageEditMode ?? PageEditMode.Edit;
-  const {
-    editMode,
-    isCheckingLock,
-    verificationUnavailable,
-    retryVerification,
-    retryingVerification,
-  } = usePageEditMode(pageId);
+  const { editMode } = usePageEditMode();
   const isEditMode = editMode === PageEditMode.Edit;
 
-  usePageEditLockSync(pageId);
+  // A3 is a real paper size, so printing an A3 document should use A3 sheets.
+  useEffect(() => {
+    if (widthMode !== "a3") return;
+    const style = document.createElement("style");
+    style.dataset.docmostPageSize = "a3";
+    style.textContent =
+      "@media print { @page { size: A3 portrait; margin: 15mm; } }";
+    document.head.appendChild(style);
+    return () => style.remove();
+  }, [widthMode]);
 
   // Apply the user's saved preference only once on initial load, not on every
   // page navigation — so the mode sticks across navigations within a session.
@@ -112,36 +132,29 @@ export function FullEditor({
 
   return (
     <Container
-      fluid={fullPageWidth}
-      size={!fullPageWidth && 900}
-      className={classes.editor}
+      fluid={widthMode === "full" || widthMode === "a3"}
+      size={
+        widthMode === "default" ? 860 : widthMode === "wide" ? 1120 : undefined
+      }
+      className={clsx(
+        classes.editor,
+        widthMode === "a3" && classes.editorPaper,
+        widthMode === "a3" && classes.editorA3,
+        density === "compact" && classes.densityCompact,
+        density === "relaxed" && classes.densityRelaxed,
+        fontSize === "small" && classes.fontSmall,
+        fontSize === "large" && classes.fontLarge,
+      )}
     >
       {showToolbar && !hasCover && (
         <div className={classes.toolbarSpacer} aria-hidden />
       )}
       {space && <SpaceArchivedNotice space={space} />}
       <MemoizedDeletedPageBanner slugId={slugId} />
-      {editable && verificationUnavailable && (
-        <Alert color="yellow" mx="md" mb="sm">
-          <Group justify="space-between">
-            <Text size="sm">
-              {t("Editing is paused because the page verification status could not be checked.")}
-            </Text>
-            <Button
-              variant="light"
-              size="xs"
-              loading={retryingVerification}
-              onClick={() => retryVerification()}
-            >
-              {t("Try again")}
-            </Button>
-          </Group>
-        </Alert>
-      )}
       <div className={classes.titleArea}>
         {editable && !hasCover && (
           <div className={clsx("print-hide", classes.coverRow)}>
-            {isEditMode && !isCheckingLock && (
+            {isEditMode && (
               <AddCoverButton slugId={slugId} className={classes.addCover} />
             )}
           </div>
@@ -154,10 +167,15 @@ export function FullEditor({
           editable={editable}
         />
       </div>
+      <PageSummary
+        pageId={pageId}
+        description={description}
+        editable={editable && isEditMode}
+      />
       <PageByline
         creator={creator}
         contributors={contributors}
-        readOnly={!editable}
+        updatedAt={updatedAt}
       />
       <div
         className={clsx(classes.documentBody, classes.documentReveal)}
@@ -172,11 +190,7 @@ export function FullEditor({
           />
         </EditorSpaceContext.Provider>
       </div>
-      <EmptyPageGetStarted
-        pageId={pageId}
-        spaceId={spaceId}
-        editable={editable && isEditMode && !isCheckingLock}
-      />
+      <EmptyPageGetStarted pageId={pageId} editable={editable && isEditMode} />
     </Container>
   );
 }
@@ -184,12 +198,26 @@ export function FullEditor({
 type PageBylineProps = {
   creator?: PageUser;
   contributors?: IContributor[];
-  readOnly?: boolean;
+  updatedAt?: Date | string;
 };
 
-function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
+// The line under the title: who wrote the page and when it last changed.
+function PageByline({
+  creator,
+  contributors,
+  updatedAt,
+}: PageBylineProps) {
   const { t } = useTranslation();
   const detailsTriggerProps = useAsideTriggerProps("details");
+  // re-renders once a minute, so "today" turns into "yesterday" on its own
+  const updatedAgo = useTimeAgo(updatedAt);
+  const edited = useMemo(() => {
+    if (!updatedAt) return "";
+    const date = new Date(updatedAt);
+    if (isToday(date)) return t("Edited today");
+    if (isYesterday(date)) return t("Edited yesterday");
+    return t("Edited {{time}}", { time: updatedAgo });
+  }, [updatedAt, updatedAgo, t]);
 
   const otherContributors = (contributors ?? []).filter(
     (c) => c.id !== creator?.id,
@@ -197,7 +225,7 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
 
   return (
     <Group
-      gap="sm"
+      gap={8}
       className={clsx("print-hide", classes.byline, classes.documentReveal)}
     >
       {creator && (
@@ -205,15 +233,16 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
           <Popover.Target>
             <UnstyledButton
               aria-label={t("Created by {{name}}", { name: creator.name })}
+              className={classes.bylineAuthor}
             >
-              <Group gap={6}>
+              <Group gap={6} wrap="nowrap">
                 <CustomAvatar
                   avatarUrl={creator.avatarUrl}
                   name={creator.name}
-                  size={22}
+                  size={20}
                 />
-                <Text size="sm" c="dimmed">
-                  {t("By {{name}}", { name: creator.name })}
+                <Text size="xs" c="dimmed" truncate="end">
+                  {creator.name}
                 </Text>
               </Group>
             </UnstyledButton>
@@ -275,6 +304,12 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
           </Popover.Dropdown>
         </Popover>
       )}
+      {creator && edited && <span className={classes.bylineDivider} aria-hidden />}
+      {edited && (
+        <Text size="xs" c="dimmed">
+          {edited}
+        </Text>
+      )}
       <Tooltip label={t("Details")} withArrow openDelay={250}>
         <ActionIcon
           variant="subtle"
@@ -282,11 +317,9 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
           aria-label={t("Details")}
           {...detailsTriggerProps}
         >
-          <IconInfoCircle size={20} stroke={1.5} />
+          <IconInfoCircle size={18} stroke={1.5} />
         </ActionIcon>
       </Tooltip>
-
-      <PageVerificationBadge readOnly={readOnly} />
     </Group>
   );
 }

@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { notifications } from "@mantine/notifications";
 import { PageEditMode } from "@/features/user/types/user.types.ts";
 import { SettingsRow } from "@/components/ui/settings-row";
-import { usePageEditMode } from "@/ee/page-verification/hooks/use-page-edit-mode";
+import { usePageEditMode } from "@/features/user/hooks/use-page-edit-mode";
 import { RadioMenuItem } from "@/components/ui/radio-menu-item";
 import { OptionCheck } from "@/components/ui/option-check";
 import classes from "./page-state-pref.module.css";
@@ -75,9 +75,9 @@ function PageEditModeSelect() {
 
 // Header variant: updates the current page's mode locally without persisting
 // the preference to the server.
-export function PageEditModeToggle({ pageId }: { pageId?: string }) {
+export function PageEditModeToggle() {
   const { t } = useTranslation();
-  const { editMode, changeEditMode } = usePageEditMode(pageId);
+  const { editMode, changeEditMode } = usePageEditMode();
 
   const modes = [
     { value: PageEditMode.Edit, label: t("Editing"), Icon: IconPencil },

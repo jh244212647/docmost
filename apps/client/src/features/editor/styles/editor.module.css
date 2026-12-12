@@ -34,12 +34,12 @@
 }
 
 .loadingTitle {
-    font-size: 2.5rem;
-    font-weight: 700;
+    font-size: 2.25rem;
+    font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.01em;
     overflow-wrap: anywhere;
-    margin: 0 0 0.75em;
+    margin: 0 0 0.4em;
     color: var(--editor-text-color);
 }
 
@@ -49,8 +49,8 @@
 }
 
 .loadingTitlePlaceholder {
-    height: 3rem;
-    margin-bottom: 1.875rem;
+    height: 2.7rem;
+    margin-bottom: 0.9rem;
     display: flex;
     align-items: center;
 }
@@ -138,8 +138,8 @@
 }
 
 .byline {
-    min-height: var(--ai-size-md, 1.75rem);
-    margin-block: -0.5em var(--mantine-spacing-md);
+    min-height: 32px;
+    margin-block: 0 var(--mantine-spacing-md);
     padding-left: 3rem;
 
     @media (max-width: $mantine-breakpoint-sm) {
@@ -149,6 +149,19 @@
     @media print {
         padding-left: 0;
     }
+}
+
+/* A long name is cut off instead of pushing the "edited" text down a line. */
+.bylineAuthor {
+    min-width: 0;
+    max-width: 40%;
+}
+
+.bylineDivider {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 12px;
+    background-color: var(--doc-line);
 }
 
 /* each person in the byline popover opens their profile card */
@@ -168,3 +181,149 @@
     );
 }
 
+
+/* ---------- per-document width modes ---------- */
+
+/* Standard, wide and full width are a flat column on the page: no sheet, no
+   edge, so the content is the only thing with a shape. Only A3 is a real
+   sheet of paper, so it alone keeps the gray canvas around it.
+   The vertical gap lives on the canvas as padding: a margin on
+   the sheet collapses out of the canvas, which would leave the paper touching
+   its top and bottom edges. */
+.canvasPaper {
+    box-sizing: border-box;
+    background-color: light-dark(#f4f5f7, var(--mantine-color-dark-8));
+    min-height: calc(100dvh - var(--app-shell-header-height, 45px));
+    /* The page header is fixed and overlaps the top of the content area, so
+       the top padding has to clear it before the paper's own edge shows. */
+    padding: calc(var(--page-header-height, 45px) + 24px) 0 40px;
+
+    @media print {
+        padding: 0;
+    }
+}
+
+/* The sheet itself. Two classes so this outranks Mantine's single-class
+   Container rules. Horizontal breathing room comes from the editor's own
+   3rem side padding, so the sheet adds none of its own. */
+.editor.editorPaper {
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 40px 0 64px;
+    background-color: light-dark(
+        var(--mantine-color-white),
+        var(--mantine-color-dark-7)
+    );
+    border: 1px solid light-dark(
+        var(--mantine-color-gray-3),
+        var(--mantine-color-dark-4)
+    );
+    border-radius: 6px;
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        0 8px 24px rgba(15, 23, 42, 0.06);
+
+    @media print {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+}
+
+/* A3: a real 297mm sheet, centered. */
+.editor.editorA3 {
+    --docmost-a3-width: 297mm;
+    width: min(var(--docmost-a3-width), 100%);
+    max-width: var(--docmost-a3-width);
+    padding: 40px 16px 64px;
+    container-type: inline-size;
+
+    @media print {
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* A wider column needs slightly larger type to keep a comfortable line length. */
+.editorA3 :global(.ProseMirror) {
+    font-size: 17px;
+    line-height: 1.85;
+}
+
+/* ---------- text density and font size ---------- */
+
+/* Defaults match the base editor typography, so pages that never set these
+   look exactly as before. */
+.editor {
+    --doc-font-size: var(--mantine-font-size-md);
+    --doc-line-height: var(--mantine-line-height-xl);
+    --doc-space-scale: 1;
+}
+
+.editorA3 {
+    --doc-font-size: 17px;
+    --doc-line-height: 1.85;
+}
+
+.editor.densityCompact {
+    --doc-line-height: 1.5;
+    --doc-space-scale: 0.7;
+}
+
+.editor.densityRelaxed {
+    --doc-line-height: 2;
+    --doc-space-scale: 1.4;
+}
+
+.editor.fontSmall {
+    --doc-font-size: 14px;
+}
+
+.editor.fontLarge {
+    --doc-font-size: 18px;
+}
+
+.editor :global(.ProseMirror) {
+    font-size: var(--doc-font-size);
+    line-height: var(--doc-line-height);
+}
+
+/* Only top-level paragraphs and block gaps scale with density; paragraphs
+   inside table cells, lists and callouts keep their own spacing. */
+.editor :global(.ProseMirror > p) {
+    margin-block: calc(0.5em * var(--doc-space-scale));
+}
+
+.editor :global(.ProseMirror > :where(:not(:first-child))) {
+    margin-top: calc(0.75em * var(--doc-space-scale));
+}
+
+/* Headings open a section: more space above than below, so they read as
+   belonging to what follows. Placed after the rule above, which it outranks
+   by order at the same specificity. */
+.editor :global(.ProseMirror > :where(h1, h2, h3):not(:first-child)) {
+    margin-top: calc(2rem * var(--doc-space-scale));
+}
+
+.editor :global(.ProseMirror > :where(h1, h2, h3)) {
+    margin-bottom: 0.75rem;
+}
+
+/* ---------- summary line ---------- */
+
+.summaryInput {
+    padding: 0 3rem;
+    margin-bottom: var(--mantine-spacing-xs);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-md);
+    line-height: 1.6;
+
+    @media (max-width: $mantine-breakpoint-sm) {
+        padding: 0 1rem;
+    }
+
+    &::placeholder {
+        color: var(--mantine-color-placeholder);
+    }
+}

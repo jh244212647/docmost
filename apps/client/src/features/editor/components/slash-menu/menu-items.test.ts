@@ -55,8 +55,8 @@ describe("slash menu", () => {
   });
 
   it.each([
-    { query: "time", first: "Time", before: "Timeline" },
-    { query: "Time", first: "Time", before: "Timeline" },
+    { query: "time", first: "Time", before: "Gantt" },
+    { query: "Time", first: "Time", before: "Gantt" },
   ])("lists $first before $before for /$query", ({ query, first, before }) => {
     const found = titles(query);
     expect(found.indexOf(first)).toBeGreaterThanOrEqual(0);

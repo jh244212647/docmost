@@ -1,6 +1,11 @@
 import { ISpace } from "@/features/space/types/space.types.ts";
 import { CoverAttribution } from "@/features/page-cover/page-cover.types.ts";
 
+/** Per-document view settings, stored on the page itself. */
+export type PageWidth = "default" | "wide" | "a3" | "full";
+export type PageDensity = "compact" | "relaxed";
+export type PageFontSize = "small" | "large";
+
 export interface IPage {
   id: string;
   slugId: string;
@@ -21,6 +26,10 @@ export interface IPage {
   updatedAt: Date;
   deletedAt: Date;
   position: string;
+  pageWidth?: PageWidth | null;
+  pageDensity?: PageDensity | null;
+  pageFontSize?: PageFontSize | null;
+  description?: string | null;
   hasChildren: boolean;
   canEdit?: boolean;
   creator: ICreator;
@@ -90,6 +99,10 @@ export interface IPageInput {
   coverPhoto: string | null;
   coverPosition: number | null;
   position: string;
+  pageWidth?: PageWidth;
+  pageDensity?: PageDensity | null;
+  pageFontSize?: PageFontSize | null;
+  description?: string | null;
   isLocked: boolean;
 }
 

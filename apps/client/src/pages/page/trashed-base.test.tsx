@@ -4,8 +4,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { queryClient } from "@/main";
-import { getBaseInfo } from "@/ee/base/services/base-service";
-import BasePage from "@/ee/base/pages/base-page";
+import { getBaseInfo } from "@/features/bases/services/base-service";
+import BasePage from "@/features/bases/pages/base-page";
 import Page from "./page";
 
 vi.mock("@/main", async () => ({
@@ -13,7 +13,7 @@ vi.mock("@/main", async () => ({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   }),
 }));
-vi.mock("@/ee/base/services/base-service", () => ({ getBaseInfo: vi.fn() }));
+vi.mock("@/features/bases/services/base-service", () => ({ getBaseInfo: vi.fn() }));
 vi.mock("@/features/editor/full-editor", () => ({ FullEditor: () => null }));
 vi.mock("@/features/editor/title-editor", () => ({ TitleEditor: () => null }));
 vi.mock("@/features/page/components/header/page-header", () => ({

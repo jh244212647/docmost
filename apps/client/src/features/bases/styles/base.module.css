@@ -1,0 +1,478 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.titleSlot {
+  flex: none;
+}
+
+/* ── view tabs ── */
+
+.tabsRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 40px;
+  padding: 4px 0;
+}
+
+.viewTabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.viewTabs::-webkit-scrollbar {
+  display: none;
+}
+
+.viewTab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#71717a, #898c90);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.viewTab:hover {
+  background: light-dark(#f4f4f5, #232425);
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+.viewTab[data-active] {
+  background: light-dark(#f4f4f5, #232425);
+  color: light-dark(#18181b, #d7dbdf);
+  font-weight: 500;
+}
+
+.addViewButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  cursor: pointer;
+}
+
+.addViewButton:hover {
+  background: light-dark(#fafafa, #191a1b);
+}
+
+/* ── toolbar ── */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border-top: 1px solid light-dark(#e4e4e7, #2a2b2d);
+}
+
+.toolbarSpacer {
+  flex: 1;
+}
+
+.toolbarButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.toolbarButton:hover {
+  background: light-dark(#f4f4f5, #232425);
+}
+
+.toolbarButtonActive {
+  background: light-dark(#f4f4f5, #232425);
+}
+
+.toolbarButtonLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The features that are on show which of them is in use by their colour. */
+.toolbarTone_violet {
+  background: light-dark(#ede9fe, #241a31);
+}
+
+.toolbarTone_violet:hover {
+  background: light-dark(#ddd6fe, #322245);
+}
+
+.toolbarTone_orange {
+  background: light-dark(#ffedd5, #2f2518);
+}
+
+.toolbarTone_orange:hover {
+  background: light-dark(#fed7aa, #392c1b);
+}
+
+.toolbarTone_emerald {
+  background: light-dark(#d1fae5, #0c3026);
+}
+
+.toolbarTone_emerald:hover {
+  background: light-dark(#a7f3d0, #0d3a2d);
+}
+
+.toolbarIconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  cursor: pointer;
+}
+
+.toolbarIconButton:hover,
+.toolbarIconButton[data-active] {
+  background: light-dark(#f4f4f5, #232425);
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  margin-left: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#ffffff, #131416);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primaryButton:hover {
+  background: light-dark(#27272a, #c4c8cd);
+}
+
+/* ── grid ── */
+
+.gridWrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gridArea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The summaries of the fields, under their columns. */
+.summaryRow {
+  position: relative;
+  flex: none;
+  height: 32px;
+  overflow: hidden;
+  border-top: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  background: light-dark(#ffffff, #131416);
+}
+
+/* The columns that scroll, and over them the ones that stay in place. */
+.summaryScrolled {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.summaryFrozen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: light-dark(#ffffff, #131416);
+}
+
+.summaryCell {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.summaryCell:hover {
+  background: light-dark(#f7f7f7, #1b1c1e);
+}
+
+.summaryCell:disabled {
+  cursor: default;
+}
+
+.summaryCell:disabled:hover {
+  background: transparent;
+}
+
+.summaryKind {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: light-dark(#71717a, #898c90);
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.summaryValue {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.embedded .gridWrapper {
+  flex: none;
+  height: 380px;
+}
+
+/* An invisible box over the header or cell a popover belongs to. */
+.anchor {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fieldPopover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+}
+
+.fieldPopoverLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: light-dark(#71717a, #898c90);
+}
+
+.typeList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.typeItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.typeItem:hover {
+  background: light-dark(#f4f4f5, #232425);
+}
+
+.typeItem:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.choiceList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.choiceRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.choiceSwatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* The colour picker: one column per family, lightest shade on top. */
+.colorGrid {
+  display: flex;
+  gap: 4px;
+  padding: 2px;
+}
+
+.colorColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.colorCell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.colorCell[data-selected] {
+  outline: 2px solid light-dark(#18181b, #d7dbdf);
+  outline-offset: 1px;
+}
+
+.choiceName {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.choiceName:hover {
+  border-color: light-dark(#e4e4e7, #2a2b2d);
+}
+
+.choiceName:focus {
+  border-color: light-dark(#a1a1aa, #52525b);
+}
+
+.popoverActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rowMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+}
+
+/* ── states ── */
+
+.state {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  color: light-dark(#71717a, #898c90);
+  font-size: 13px;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+
+.skeletonGrid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-radius: 8px;
+}
+
+.skeletonRow {
+  display: flex;
+  gap: 8px;
+}
+
+.formulaInput {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.formulaHelp {
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.5;
+}

@@ -1,4 +1,5 @@
 import { ReactRenderer, useEditor } from "@tiptap/react";
+import type { EditorView } from "@tiptap/pm/view";
 import CommandList from "@/features/editor/components/slash-menu/command-list";
 import {
   autoUpdate,
@@ -8,7 +9,20 @@ import {
   shift,
 } from "@floating-ui/dom";
 
-const renderItems = () => {
+export interface MenuRendererProps {
+  editor: ReturnType<typeof useEditor>;
+  range: { from: number; to: number };
+  query: string;
+  items: unknown;
+  command: (item: any) => void;
+  clientRect: () => DOMRect;
+}
+
+/**
+ * Mounts the insert menu in a floating element and keeps it under its
+ * anchor. Shared by the slash menu and the plus button's menu.
+ */
+export const createMenuRenderer = () => {
   let component: ReactRenderer | null = null;
   let popup: HTMLElement | null = null;
   let cleanup: (() => void) | null = null;
@@ -32,10 +46,7 @@ const renderItems = () => {
   };
 
   return {
-    onStart: (props: {
-      editor: ReturnType<typeof useEditor>;
-      clientRect: DOMRect;
-    }) => {
+    onStart: (props: MenuRendererProps) => {
       component = new ReactRenderer(CommandList, {
         props,
         editor: props.editor,
@@ -45,14 +56,17 @@ const renderItems = () => {
         return;
       }
 
-      // @ts-ignore
       getReferenceClientRect = props.clientRect;
 
       popup = document.createElement("div");
       popup.style.zIndex = "199";
       popup.style.position = "absolute";
-      popup.style.top = "0";
-      popup.style.left = "0";
+      // At its anchor from the first moment: a popup left at the top of the
+      // page while its position is worked out is something the browser can
+      // scroll to.
+      const anchor = getReferenceClientRect();
+      popup.style.top = `${anchor.bottom + window.scrollY}px`;
+      popup.style.left = `${anchor.left + window.scrollX}px`;
 
       document.body.appendChild(popup);
       popup.appendChild(component.element);
@@ -67,34 +81,18 @@ const renderItems = () => {
           },
         },
         popup,
-        updatePosition
+        updatePosition,
       );
     },
-    onUpdate: (props: {
-      editor: ReturnType<typeof useEditor>;
-      clientRect: DOMRect;
-    }) => {
+    onUpdate: (props: MenuRendererProps) => {
       component?.updateProps(props);
 
       if (!props.clientRect) {
         return;
       }
 
-      // @ts-ignore
       getReferenceClientRect = props.clientRect;
       updatePosition();
-    },
-    onKeyDown: (props: { event: KeyboardEvent }) => {
-      if (props.event.key === "Escape") {
-        if (popup) {
-          popup.style.display = "none";
-        }
-
-        return true;
-      }
-
-      // @ts-ignore
-      return component?.ref?.onKeyDown(props);
     },
     onExit: () => {
       if (cleanup) {
@@ -112,6 +110,40 @@ const renderItems = () => {
         component = null;
       }
     },
+    /** Whether a node is part of the menu, for outside-click detection. */
+    isInside: (target: Node) => !!popup && popup.contains(target),
+  };
+};
+
+/** The renderer for the slash menu, as the suggestion plugin expects it. */
+const renderItems = () => {
+  const renderer = createMenuRenderer();
+
+  return {
+    onStart: renderer.onStart,
+    onUpdate: renderer.onUpdate,
+    onKeyDown: (props: {
+      event: KeyboardEvent;
+      view: EditorView;
+      range: { from: number; to: number };
+    }) => {
+      if (props.event.key === "Escape") {
+        // Dismiss without leaving the trigger behind: the "/" and whatever
+        // was typed to filter go out of the document.
+        const { from, to } = props.range;
+        const tr = props.view.state.tr;
+        if (to > from) {
+          tr.delete(from, to);
+        }
+        props.view.dispatch(tr);
+
+        return true;
+      }
+
+      // The list handles the arrow keys and Enter itself.
+      return false;
+    },
+    onExit: renderer.onExit,
   };
 };
 

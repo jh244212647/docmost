@@ -25,13 +25,13 @@ describe("withDocmostCssVariables", () => {
   });
 
   it("remaps Mantine semantic colors in the light scheme only", () => {
-    expect(resolved.light["--mantine-color-text"]).toBe("#111318");
-    expect(resolved.light["--mantine-color-dimmed"]).toBe("#5b616e");
-    expect(resolved.light["--mantine-color-default-border"]).toBe("#e3e5e9");
+    expect(resolved.light["--mantine-color-text"]).toBe("#20242b");
+    expect(resolved.light["--mantine-color-dimmed"]).toBe("#646a73");
+    expect(resolved.light["--mantine-color-default-border"]).toBe("#dedfe2");
     expect(resolved.light["--mantine-color-default-hover"]).toBe("#f8f9fb");
     expect(resolved.light["--mantine-color-error"]).toBe("#bc2727");
-    expect(resolved.light["--mantine-primary-color-filled"]).toBe("#0b60d8");
-    expect(resolved.light["--mantine-primary-color-filled-hover"]).toBe("#0a55c0");
+    expect(resolved.light["--mantine-primary-color-filled"]).toBe("#1556ef");
+    expect(resolved.light["--mantine-primary-color-filled-hover"]).toBe("#1148cc");
     expect(resolved.light["--mantine-color-placeholder"]).toBe("#6b7280");
     for (const name of Object.keys(docmostMantineRemaps)) {
       expect(resolved.dark[name]).toBe(base(theme).dark[name]);
@@ -40,8 +40,8 @@ describe("withDocmostCssVariables", () => {
   });
 
   it("adds Docmost colors and shadows to the light scheme", () => {
-    expect(resolved.light["--dds-accent"]).toBe("#0b60d8");
-    expect(resolved.light["--dds-text-secondary"]).toBe("#5b616e");
+    expect(resolved.light["--dds-accent"]).toBe("#1556ef");
+    expect(resolved.light["--dds-text-secondary"]).toBe("#646a73");
     expect(resolved.light["--dds-field-border"]).toBe("#d4d7dd");
     expect(resolved.light["--dds-readonly-bg"]).toBe("#f6f7f9");
     expect(resolved.light["--dds-status-yellow-bg"]).toBe("#fdf3cf");
@@ -50,7 +50,7 @@ describe("withDocmostCssVariables", () => {
       "0 0 0 1px rgba(17, 19, 24, 0.06), 0 24px 48px -12px rgba(17, 19, 24, 0.28)",
     );
     expect(resolved.light["--dds-shadow-button-primary"]).toBe(
-      "0 1px 2px rgba(11, 96, 216, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
+      "0 1px 2px rgba(21, 86, 239, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
     );
     expect(resolved.light["--dds-destructive-hover"]).toBe("rgba(188, 39, 39, 0.06)");
   });

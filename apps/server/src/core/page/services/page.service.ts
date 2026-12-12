@@ -357,6 +357,42 @@ export class PageService {
       await this.updatePageContent(page.id, content, operation, format, user);
     }
 
+    // Page width, text density, font size and the summary line are per-document
+    // settings rather than edits: persist them on their own so changing one
+    // doesn't count as an edit (no contributor, no updatedAt bump, no
+    // title/verification invalidation).
+    const settings: UpdatablePage = {};
+    if (
+      updatePageDto.pageWidth !== undefined &&
+      updatePageDto.pageWidth !== page.pageWidth
+    ) {
+      settings.pageWidth = updatePageDto.pageWidth;
+    }
+    if (
+      updatePageDto.pageDensity !== undefined &&
+      updatePageDto.pageDensity !== page.pageDensity
+    ) {
+      settings.pageDensity = updatePageDto.pageDensity;
+    }
+    if (
+      updatePageDto.pageFontSize !== undefined &&
+      updatePageDto.pageFontSize !== page.pageFontSize
+    ) {
+      settings.pageFontSize = updatePageDto.pageFontSize;
+    }
+    if (
+      updatePageDto.description !== undefined &&
+      (updatePageDto.description ?? null) !== (page.description ?? null)
+    ) {
+      settings.description = updatePageDto.description ?? null;
+    }
+    if (Object.keys(settings).length > 0) {
+      await this.pageRepo.updatePage(
+        { ...settings, updatedAt: undefined },
+        page.id,
+      );
+    }
+
     return await this.pageRepo.findById(page.id, {
       includeSpace: true,
       includeContent: true,

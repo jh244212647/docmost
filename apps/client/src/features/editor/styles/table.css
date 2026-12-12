@@ -28,19 +28,27 @@
   z-index: 3;
 }
 
+/* A table is a rounded frame of thin lines. Borders are not collapsed: every
+   cell owns its right and bottom line, the first column and the first row
+   add the outer left and top line, and the four corner cells carry the
+   radius. Collapsed borders cannot be rounded, and a rounded table with
+   `overflow: hidden` would break the sticky header row. */
 .ProseMirror {
   table {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     margin: 0;
     table-layout: fixed;
     width: max(100%, var(--table-preferred-width, 0px));
 
     td,
     th {
-      border: 1px solid #ced4da;
+      border: 0;
+      border-right: 1px solid var(--doc-line);
+      border-bottom: 1px solid var(--doc-line);
       box-sizing: border-box;
       min-width: 1em;
-      padding: 3px 5px;
+      padding: 7px 10px;
       position: relative;
       vertical-align: top;
 
@@ -57,12 +65,32 @@
       }
     }
 
+    tr > :first-child {
+      border-left: 1px solid var(--doc-line);
+    }
+
+    tr:first-child > * {
+      border-top: 1px solid var(--doc-line);
+    }
+
+    tr:first-child > :first-child {
+      border-top-left-radius: 8px;
+    }
+
+    tr:first-child > :last-child {
+      border-top-right-radius: 8px;
+    }
+
+    tr:last-child > :first-child {
+      border-bottom-left-radius: 8px;
+    }
+
+    tr:last-child > :last-child {
+      border-bottom-right-radius: 8px;
+    }
+
     th {
-      background-color: light-dark(
-        var(--mantine-color-gray-1),
-        var(--mantine-color-dark-5)
-      );
-      font-weight: bold;
+      font-weight: 600;
       text-align: start;
     }
 
@@ -89,6 +117,41 @@
       z-index: 2;
     }
   }
+}
+
+/* Whole-table alignment. A table only has room to move when it is narrower
+   than the column. With automatic columns it is stretched to the full width,
+   so center and right let it shrink to its content; columns the reader has
+   resized keep their widths and are simply moved. */
+.ProseMirror table[data-align="center"][data-width-mode="auto"],
+.ProseMirror table[data-align="right"][data-width-mode="auto"] {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  table-layout: auto;
+}
+
+.ProseMirror table[data-align="center"] {
+  margin-inline: auto;
+}
+
+.ProseMirror table[data-align="right"] {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* Presets */
+.ProseMirror table[data-table-variant="striped"] tbody tr:nth-child(even) > td {
+  background-color: light-dark(
+    var(--mantine-color-gray-0),
+    var(--mantine-color-dark-6)
+  );
+}
+
+.ProseMirror table[data-table-variant="lines"] td,
+.ProseMirror table[data-table-variant="lines"] th {
+  border-left: 0;
+  border-right: 0;
 }
 
 /* Table cell background colors with dark mode support */

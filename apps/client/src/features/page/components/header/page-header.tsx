@@ -2,6 +2,7 @@ import classes from "./page-header.module.css";
 import editorClasses from "@/features/editor/styles/editor.module.css";
 import clsx from "clsx";
 import PageHeaderMenu from "@/features/page/components/header/page-header-menu.tsx";
+import { PageSettingsPanel } from "@/features/page/components/header/page-settings-panel.tsx";
 import { Badge, Group, Tooltip } from "@mantine/core";
 import { IconExternalLink, IconHome, IconWorld } from "@tabler/icons-react";
 import Breadcrumb from "@/features/page/components/breadcrumbs/breadcrumb.tsx";
@@ -81,6 +82,7 @@ export default function PageHeader({ readOnly }: Props) {
         </Group>
 
         <Group justify="flex-end" h="100%" px="md" wrap="nowrap" gap="var(--mantine-spacing-xs)">
+          <PageSettingsPanel readOnly={readOnly} />
           <PageHeaderMenu readOnly={readOnly} />
         </Group>
       </Group>

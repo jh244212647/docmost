@@ -1,22 +1,87 @@
-.root {
+/* A callout is a filled panel with a border and a leading icon. The three
+   colours are CSS variables so the node view can override any of them with a
+   custom value without touching the rest of the block. */
+.root,
+.typeDefault {
+  --callout-bg: light-dark(var(--doc-surface), #2a2d31);
+  --callout-border: light-dark(var(--doc-line), #3d4146);
+  --callout-accent: light-dark(var(--doc-text-secondary), #9aa0a6);
+  --callout-text: var(--editor-text-color);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--callout-border);
+  border-radius: 8px;
+  background-color: var(--callout-bg);
+  color: var(--callout-text);
   overflow: visible;
+}
+
+.info {
+  --callout-bg: light-dark(var(--doc-accent-tint), #16263b);
+  --callout-border: light-dark(var(--doc-accent-line), #27466b);
+  --callout-accent: light-dark(var(--doc-link), #6aa1ff);
+}
+
+.note {
+  --callout-bg: light-dark(#f3ecff, #2a2140);
+  --callout-border: light-dark(#d9c6ff, #45356e);
+  --callout-accent: light-dark(#7b3fe4, #a98bff);
+}
+
+.success {
+  --callout-bg: light-dark(#e8f7ee, #152b1e);
+  --callout-border: light-dark(#b4e3c5, #24553a);
+  --callout-accent: light-dark(#2ea44f, #56d17c);
+}
+
+.warning {
+  --callout-bg: light-dark(#fff4e0, #33260f);
+  --callout-border: light-dark(#ffd591, #6b4a12);
+  --callout-accent: light-dark(#f08c00, #ffb84d);
+}
+
+.danger {
+  --callout-bg: light-dark(#fdecee, #3a1a1c);
+  --callout-border: light-dark(#f9c6c9, #6e2a2e);
+  --callout-accent: light-dark(#e5484d, #ff8085);
 }
 
 .icon {
-  font-size: 24px;
-  line-height: 1;
-  width: 20px;
-  height: 20px;
-  margin-inline-end: var(--mantine-spacing-xs);
-  margin-top: 4px;
-  cursor: pointer;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--callout-accent);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
 }
 
-.message {
+.emoji {
+  font-size: 20px;
+  line-height: 22px;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--mantine-font-size-md);
-  color: var(--editor-text-color);
-  overflow: visible;
-  text-overflow: unset;
-  word-break: break-word;
+  color: inherit;
   overflow-wrap: break-word;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
 }

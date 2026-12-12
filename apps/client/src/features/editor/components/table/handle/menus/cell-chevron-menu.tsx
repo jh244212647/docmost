@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { useTableClear } from "../hooks/use-table-clear";
 import { TABLE_COLORS } from "../../table-background-color";
 import { AlignmentSubmenu } from "./alignment-submenu";
+import { TableAlignSubmenu } from "./table-align-submenu";
 
 interface CellChevronMenuProps {
   editor: Editor;
@@ -97,6 +98,8 @@ export const CellChevronMenu = React.memo(function CellChevronMenu({
       </Menu.Sub>
 
       <AlignmentSubmenu editor={editor} />
+
+      <TableAlignSubmenu editor={editor} />
 
       <Menu.Item
         leftSection={<IconBoxMargin size={16} />}

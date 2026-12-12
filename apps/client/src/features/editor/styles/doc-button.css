@@ -1,0 +1,73 @@
+/* The colours come from the node view as custom properties, so the same
+   class serves every colour and both colour schemes. Selectors repeat the
+   class (.doc-button.doc-button) so they outrank the editor's link styles
+   (.ProseMirror a), which would otherwise recolour and underline the button. */
+
+.doc-button-wrap {
+  display: flex;
+  margin: 0.5em 0;
+}
+
+.doc-button-wrap[data-align="center"] {
+  justify-content: center;
+}
+
+.doc-button-wrap[data-align="right"] {
+  justify-content: flex-end;
+}
+
+.doc-button.doc-button {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background-color: var(--doc-btn-bg);
+  color: var(--doc-btn-text);
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.doc-button.doc-button:hover {
+  filter: brightness(0.95);
+}
+
+.doc-button[data-selected] {
+  outline: 2px solid var(--mantine-primary-color-5);
+  outline-offset: 2px;
+}
+
+/* A link button without an address yet: visible, but clearly not wired up. */
+.doc-button[data-unlinked] {
+  opacity: 0.65;
+}
+
+/* Inside the editor the link styles are colour-scheme-scoped
+   ([data-mantine-color-scheme="dark"] .ProseMirror a) and outrank plain
+   classes, so the button's colours and bottom border are restated at a
+   matching specificity for each scheme. */
+[data-mantine-color-scheme="light"] .ProseMirror .doc-button.doc-button,
+[data-mantine-color-scheme="dark"] .ProseMirror .doc-button.doc-button {
+  border-bottom: 0;
+  color: var(--doc-btn-text);
+}
+
+[data-mantine-color-scheme="dark"] .ProseMirror .doc-button.doc-button,
+[data-mantine-color-scheme="dark"] .doc-button.doc-button {
+  background-color: var(--doc-btn-bg-dark);
+  color: var(--doc-btn-text-dark);
+}
+
+/* ProseMirror outlines the node's outer element, a full-width wrapper, when
+   the node is selected; the button itself shows the selection instead. */
+.ProseMirror .react-renderer.node-docButton.ProseMirror-selectednode {
+  outline: none;
+}

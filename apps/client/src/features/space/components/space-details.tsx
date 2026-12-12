@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useSpaceQuery } from "@/features/space/queries/space-query.ts";
 import { EditSpaceForm } from "@/features/space/components/edit-space-form.tsx";
-import { Button, Divider, Text, Title, Tooltip } from "@mantine/core";
+import { Button, Divider, Text, Title } from "@mantine/core";
 import DeleteSpaceModal from "./delete-space-modal";
 import ArchiveSpaceModal from "./archive-space-modal";
 import { useDisclosure } from "@mantine/hooks";
@@ -16,8 +16,6 @@ import { AvatarIconType } from "@/features/attachments/types/attachment.types.ts
 import { queryClient } from "@/main.tsx";
 import SpaceHomePageSelect from "@/features/space/components/space-home-page-select.tsx";
 import { SettingsRow } from "@/components/ui/settings-row";
-import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
-
 
 interface SpaceDetailsProps {
   spaceId: string;
@@ -26,7 +24,6 @@ interface SpaceDetailsProps {
 export default function SpaceDetails({ spaceId, readOnly }: SpaceDetailsProps) {
   const { t } = useTranslation();
   const { data: space, isLoading, refetch } = useSpaceQuery(spaceId);
-  const { exportDisabled, exportDisabledLabel } = useExportDisabled(spaceId);
   const [exportOpened, { open: openExportModal, close: closeExportModal }] =
     useDisclosure(false);
   const [isIconUploading, setIsIconUploading] = useState(false);
@@ -105,19 +102,7 @@ export default function SpaceDetails({ spaceId, readOnly }: SpaceDetailsProps) {
                 label={t("Export space")}
                 description={t("Export all pages and attachments in this space.")}
               >
-                <Tooltip
-                  label={exportDisabledLabel}
-                  disabled={!exportDisabled}
-                  withArrow
-                >
-                  <Button
-                    onClick={openExportModal}
-                    disabled={exportDisabled}
-                    data-disabled={exportDisabled || undefined}
-                  >
-                    {t("Export")}
-                  </Button>
-                </Tooltip>
+                <Button onClick={openExportModal}>{t("Export")}</Button>
               </SettingsRow>
 
               <Divider my="lg" />

@@ -13,6 +13,9 @@ import {
 import { Transform } from 'class-transformer';
 
 export type ContentOperation = 'append' | 'prepend' | 'replace';
+export type PageWidth = 'default' | 'wide' | 'a3' | 'full';
+export type PageDensity = 'compact' | 'relaxed';
+export type PageFontSize = 'small' | 'large';
 
 export class UpdatePageDto extends PartialType(CreatePageDto) {
   @IsString()
@@ -31,6 +34,23 @@ export class UpdatePageDto extends PartialType(CreatePageDto) {
 
   @IsOptional()
   content?: string | object;
+
+  @IsOptional()
+  @IsIn(['default', 'wide', 'a3', 'full'])
+  pageWidth?: PageWidth;
+
+  @IsOptional()
+  @IsIn(['compact', 'relaxed'])
+  pageDensity?: PageDensity;
+
+  @IsOptional()
+  @IsIn(['small', 'large'])
+  pageFontSize?: PageFontSize;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  description?: string | null;
 
   @ValidateIf((o) => o.content !== undefined)
   @Transform(({ value }) => value?.toLowerCase())

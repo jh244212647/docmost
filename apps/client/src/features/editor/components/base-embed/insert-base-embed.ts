@@ -4,7 +4,7 @@ import { notifications } from "@mantine/notifications";
 import api from "@/lib/api-client";
 import i18n from "@/i18n.ts";
 import { getApiErrorMessage } from "@/lib/api-error";
-import type { BaseTemplate } from "@/ee/base/types/base.types";
+import type { BaseViewType } from "@/features/bases/types";
 
 function findBaseEmbedPlaceholderPos(
   editor: Editor,
@@ -23,7 +23,7 @@ function findBaseEmbedPlaceholderPos(
 
 export async function insertBaseEmbedBlock(
   editor: Editor,
-  opts: { template?: BaseTemplate; range?: Range } = {},
+  opts: { range?: Range; viewType?: BaseViewType } = {},
 ): Promise<void> {
   // @ts-ignore
   const parentPageId = editor.storage?.pageId as string | undefined;
@@ -38,7 +38,8 @@ export async function insertBaseEmbedBlock(
   try {
     const res = await api.post<{ id: string }>("/bases/create", {
       parentPageId,
-      ...(opts.template ? { template: opts.template } : {}),
+      locale: i18n.language,
+      viewType: opts.viewType,
     });
 
     const pos = findBaseEmbedPlaceholderPos(editor, pendingKey);

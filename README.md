@@ -10,6 +10,9 @@
 </div>
 <br />
 
+> **Modified copy.** This is an unofficial, modified version of [Docmost](https://github.com/docmost/docmost).
+> It is not affiliated with or endorsed by Docmost, Inc. The changes are recorded in the git history.
+
 <p align="center">
 <img alt="editor" src="https://docmost.com/screenshots/editor.png" width="70%">
 </p>
@@ -84,12 +87,14 @@ To get started with Docmost, please refer to our [documentation](https://docmost
 
 ### License
 Docmost core is licensed under the open-source AGPL 3.0 license.  
-Enterprise features are available under an enterprise license (Enterprise Edition).  
 
-All files in the following directories are licensed under the Docmost Enterprise license defined in `packages/ee/License`.
+All files in the following directories are licensed under the Docmost Enterprise license defined in `packages/ee/LICENSE`.
   - apps/server/src/ee
-  - apps/client/src/ee
   - packages/ee
+
+In this copy the two directories above hold no code. The enterprise client code of the original
+(`apps/client/src/ee`) and its `packages/base-formula` package have been removed, and the
+licence checks in the server are unchanged.
 
 ### Contributing
 

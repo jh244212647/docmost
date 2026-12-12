@@ -1,11 +1,10 @@
-import { markInputRule, type Editor } from "@tiptap/core";
-import { EditableTemplateVariable } from "@/ee/template/components/template-variable-node";
+import { markInputRule } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { TiptapDocument } from "@/features/editor/extensions/document";
 import { Code } from "@tiptap/extension-code";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TaskList } from "@tiptap/extension-list";
-import { CharacterCount, UndoRedo } from "@tiptap/extensions";
+import { CharacterCount } from "@tiptap/extensions";
 import { Placeholder } from "@/features/editor/extensions/placeholder";
 import { TemplatePlaceholder } from "@/features/editor/extensions/template-placeholder";
 import { Superscript } from "@tiptap/extension-superscript";
@@ -13,11 +12,7 @@ import SubScript from "@tiptap/extension-subscript";
 import { Typography } from "@tiptap/extension-typography";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Youtube } from "@tiptap/extension-youtube";
-import SlashCommand, {
-  SlashCommandExtension as Command,
-} from "@/features/editor/extensions/slash-command";
-import renderItems from "@/features/editor/components/slash-menu/render-items";
-import getSuggestionItems from "@/features/editor/components/slash-menu/menu-items";
+import SlashCommand from "@/features/editor/extensions/slash-command";
 import { Collaboration, isChangeOrigin } from "@tiptap/extension-collaboration";
 import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import { HocuspocusProvider } from "@hocuspocus/provider";
@@ -35,6 +30,7 @@ import {
   TrailingNode,
   TiptapImage,
   Callout,
+  DocButton,
   TiptapVideo,
   TiptapAudio,
   LinkExtension,
@@ -103,6 +99,11 @@ import MathInlineView from "@/features/editor/components/math/math-inline.tsx";
 import MathBlockView from "@/features/editor/components/math/math-block.tsx";
 import ImageView from "@/features/editor/components/image/image-view.tsx";
 import CalloutView from "@/features/editor/components/callout/callout-view.tsx";
+import DocButtonView from "@/features/editor/components/doc-button/doc-button-view.tsx";
+import {
+  openPlusMenu,
+  PlusMenu,
+} from "@/features/editor/extensions/plus-menu";
 import StatusView from "@/features/editor/components/status/status-view.tsx";
 import DateView from "@/features/editor/components/date/date-view";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -127,8 +128,10 @@ import TabsView from "@/features/editor/components/tabs/tabs-view.tsx";
 import TransclusionView from "@/features/editor/components/transclusion/transclusion-view.tsx";
 import TransclusionReferenceView from "@/features/editor/components/transclusion/transclusion-reference-view.tsx";
 import { BaseEmbedView } from "@/features/editor/components/base-embed/base-embed-view.tsx";
-import { isCalendarEventDrag } from "@/ee/base/components/calendar/calendar-frame";
-import { isTimelinePress } from "@/ee/base/components/timeline/timeline-press";
+import {
+  isEmbedDrag,
+  isEmbedPress,
+} from "@/features/bases/utils/embed-events";
 import MicrosoftFileView from "@/features/editor/components/microsoft/microsoft-file-view.tsx";
 import MicrosoftFolderView from "@/features/editor/components/microsoft/microsoft-folder-view.tsx";
 import { common, createLowlight } from "lowlight";
@@ -258,8 +261,21 @@ export const mainExtensions = [
             return i18n.t("Write...");
           }
         }
-        return i18n.t('Write anything. Enter "/" for commands');
+        return i18n.t('Type "/" to insert');
       }
+    },
+    // The empty top-level paragraph the caret is in gets a class of its own,
+    // for the pale bar that marks the line to type on.
+    emptyNodeClass: ({ editor, node, pos, hasAnchor }) => {
+      const { anchor } = editor.state.selection;
+      const isCaretLine =
+        hasAnchor &&
+        node.type.name === "paragraph" &&
+        // strictly inside: a caret on the edge belongs to the neighbour
+        anchor > pos &&
+        anchor < pos + node.nodeSize &&
+        editor.state.doc.resolve(pos).depth === 0;
+      return isCaretLine ? "is-empty is-cursor-empty" : "is-empty";
     },
     includeChildren: true,
     showOnlyWhenEditable: true,
@@ -288,6 +304,7 @@ export const mainExtensions = [
   GlobalDragHandle.configure({
     customNodes: ["transclusionSource", "transclusionReference", "tabPanel"],
     atomNodes: ["base"],
+    openPlusMenu,
   }),
   TextStyle,
   Color,
@@ -385,6 +402,10 @@ export const mainExtensions = [
   Callout.configure({
     view: CalloutView,
   }),
+  DocButton.configure({
+    view: DocButtonView,
+  }),
+  PlusMenu,
   CustomCodeBlock.configure({
     view: CodeBlockView,
     //@ts-ignore
@@ -482,9 +503,9 @@ export const mainExtensions = [
     addNodeView() {
       return (props) => {
         const nodeView = ReactNodeViewRenderer(BaseEmbedView)(props);
-        const defaultStopEvent = nodeView.stopEvent?.bind(nodeView);
+        const stopEvent = nodeView.stopEvent?.bind(nodeView);
         nodeView.stopEvent = (event) =>
-          isCalendarEventDrag(event) || isTimelinePress(event) || !!defaultStopEvent?.(event);
+          isEmbedPress(event) || isEmbedDrag(event) || !!stopEvent?.(event);
         return nodeView;
       };
     },
@@ -524,38 +545,6 @@ export const mainExtensions = [
 ] as any;
 
 type CollabExtensions = (provider: HocuspocusProvider, user: IUser) => any[];
-
-const TEMPLATE_EXCLUDED_SLASH_ITEMS = new Set([
-  "Synced block",
-  "Base (Inline)",
-  "Kanban",
-  "Calendar",
-  "Timeline",
-  "Form",
-  "SharePoint file"
-]);
-
-const TemplateSlashCommand = Command.configure({
-  suggestion: {
-    items: ({ query, editor }: { query: string; editor: Editor }) =>
-      getSuggestionItems({
-        query,
-        editor,
-        excludeItems: TEMPLATE_EXCLUDED_SLASH_ITEMS,
-      }),
-    render: renderItems,
-  },
-});
-
-export const getTemplateExtensions = (onEditPlaceholder: () => void) => [
-  ...mainExtensions.filter(
-    (ext: any) => ext !== SlashCommand && ext !== TemplatePlaceholder,
-  ),
-  TemplatePlaceholder.configure({ onEdit: onEditPlaceholder }),
-  EditableTemplateVariable,
-  TemplateSlashCommand,
-  UndoRedo,
-] as any;
 
 export const collabExtensions: CollabExtensions = (provider, user) => [
   Collaboration.configure({

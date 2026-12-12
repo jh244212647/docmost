@@ -17,16 +17,14 @@ import { EmptyState } from "@/components/ui/empty-state.tsx";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { Button } from "@mantine/core";
 import { ErrorBoundary } from "react-error-boundary";
-import { BasePageView } from "@/ee/base/components/base-view";
-import { useHasFeature } from "@/ee/hooks/use-feature";
-import { Feature } from "@/ee/features";
+import { BasePageView } from "@/features/bases/components/base-view";
 import { getPageTitle } from "@/features/page/page.utils";
 import { DocumentTitle } from "@/components/ui/document-title.tsx";
-import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
-import { useDisablePrint } from "@/ee/security/hooks/use-disable-print.ts";
 import { PageCover } from "@/features/page-cover/components/page-cover.tsx";
 import { PageFormattingToolbar } from "@/features/editor/components/fixed-toolbar/fixed-toolbar";
-import { usePageEditLockCheck } from "@/ee/page-verification/hooks/use-page-edit-mode";
+import { usePageViewSettings } from "@/features/page/hooks/use-page-view.ts";
+import editorClasses from "@/features/editor/styles/editor.module.css";
+import clsx from "clsx";
 import {
   BaseLoadingTitle,
   PageLoadingContent,
@@ -72,11 +70,8 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
     error: pageError,
     refetch: refetchPage,
   } = usePageQuery({ pageId });
-  usePageEditLockCheck(page?.id ?? pageId);
   const spaceQuery = useGetSpaceBySlugQuery(page?.space?.slug ?? spaceSlug);
   const { data: space } = spaceQuery;
-  const { exportDisabledLabel } = useExportDisabled(page?.space?.slug);
-  useDisablePrint(exportDisabledLabel);
   const setAsideState = useSetAtom(asideStateAtom);
 
   // Keep above useCommentDeepLink so a deep link can reopen the aside.
@@ -86,13 +81,13 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
 
   useCommentDeepLink(page?.id);
 
-  const hasBases = useHasFeature(Feature.BASES);
   const canEdit = !page?.deletedAt && (page?.permissions?.canEdit ?? false);
   const canComment =
     canEdit ||
     (space?.settings?.comments?.allowViewerComments === true);
 
   const layout = usePageLayout(page);
+  const { widthMode } = usePageViewSettings(page);
   const loading =
     (isPending && !!pageId) ||
     (!!page && !pageError && !space && spaceQuery.isPending);
@@ -158,7 +153,7 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
           >
             <BasePageView
               page={page}
-              editable={hasBases && canEdit}
+              editable={canEdit}
               titleSlot={
                 <div
                   className="base-page-title"
@@ -170,7 +165,7 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
                     slugId={page.slugId}
                     title={page.title}
                     spaceSlug={page.space?.slug ?? ""}
-                    editable={hasBases && canEdit}
+                    editable={canEdit}
                     isBase
                   />
                 </div>
@@ -206,21 +201,32 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
             belowToolbar={layout.showToolbar}
           />
 
-          <MemoizedFullEditor
-            key={page.id}
-            pageId={page.id}
-            title={page.title}
-            content={page.content}
-            slugId={page.slugId}
-            spaceId={page.spaceId}
-            spaceSlug={page?.space?.slug}
-            editable={canEdit}
-            creator={page.creator}
-            contributors={page.contributors}
-            canComment={canComment}
-            hasCover={layout.hasCover}
-            showToolbar={layout.showToolbar}
-          />
+          <div
+            className={clsx(
+              widthMode === "a3" && editorClasses.canvasPaper,
+            )}
+          >
+            <MemoizedFullEditor
+              key={page.id}
+              pageId={page.id}
+              title={page.title}
+              content={page.content}
+              slugId={page.slugId}
+              spaceId={page.spaceId}
+              spaceSlug={page?.space?.slug}
+              editable={canEdit}
+              creator={page.creator}
+              contributors={page.contributors}
+              canComment={canComment}
+              hasCover={layout.hasCover}
+              showToolbar={layout.showToolbar}
+              pageWidth={page.pageWidth}
+              pageDensity={page.pageDensity}
+              pageFontSize={page.pageFontSize}
+              updatedAt={page.updatedAt}
+              description={page.description}
+            />
+          </div>
           <MemoizedHistoryModal pageId={page.id} />
         </div>
       </PagesByLabelContext.Provider>

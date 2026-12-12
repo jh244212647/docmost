@@ -1,0 +1,1100 @@
+/* The views that are not the grid: kanban, gantt, the record panel, and the
+   popovers that configure a view. */
+
+/* ── shared ── */
+
+/* Inside a document the base has a fixed height, as the grid has. */
+.embedded .kanban,
+.embedded .gantt,
+.embedded .gallery,
+.embedded .calendar,
+.embedded .formView {
+  flex: none;
+  height: 380px;
+}
+
+.embedded .emptyState {
+  flex: none;
+  height: 380px;
+}
+
+.viewHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.viewHeaderLabel {
+  font-size: 12px;
+  color: light-dark(#71717a, #898c90);
+}
+
+.viewHeaderSpacer {
+  flex: 1;
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 24px;
+}
+
+/* An option of a select field, as it reads outside the grid. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pillRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* A person: their initials on a coloured circle, then their name. */
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 20px;
+  font-size: 13px;
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+.personAvatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: light-dark(#d4d4d8, #52525b);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.personName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A related record, by its title. */
+.relationChip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: light-dark(#f4f4f5, #27282a);
+  color: light-dark(#3f3f46, #d4d4d8);
+  font-size: 12px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What a formula shows when it cannot be computed. */
+.formulaError {
+  font-size: 12px;
+  color: light-dark(#dc2626, #f87171);
+}
+
+.value {
+  font-size: 13px;
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+.emptyValue {
+  color: light-dark(#a1a1aa, #6b6f76);
+}
+
+.link {
+  font-size: 13px;
+  color: light-dark(#8b5cf6, #a78bfa);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.checkboxOn {
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+.checkboxOff {
+  color: light-dark(#d4d4d8, #52525b);
+}
+
+/* ── kanban ── */
+
+.kanban {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.kanbanColumns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0 8px;
+}
+
+/* A stack: 264px wide, a muted background, its header and cards on top. */
+.kanbanColumn {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 264px;
+  height: 100%;
+  max-height: 100%;
+  margin-right: 16px;
+  overflow: hidden;
+  border: 1px solid light-dark(#e4e4e7, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  background: light-dark(#f8f9fb, #151618);
+}
+
+.kanbanColumn[data-drop] {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+.kanbanColumnHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  background: light-dark(#ffffff, #191a1b);
+}
+
+.kanbanColumnName {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kanbanNoOption {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: light-dark(#71717a, #898c90);
+}
+
+.kanbanPlainLabel {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+.kanbanCount {
+  flex: none;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  color: light-dark(#71717a, #898c90);
+}
+
+.kanbanChevron {
+  flex: none;
+  color: light-dark(#71717a, #898c90);
+}
+
+.kanbanCards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 12px;
+}
+
+.kanbanCardWrap {
+  flex: none;
+  padding: 0 12px 8px;
+}
+
+.kanbanCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #202123);
+  cursor: grab;
+}
+
+.kanbanCard:hover {
+  border-color: light-dark(rgba(24, 24, 27, 0.15), rgba(255, 255, 255, 0.2));
+}
+
+.kanbanCard[data-dragging] {
+  opacity: 0.5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.kanbanCardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: light-dark(#18181b, #d7dbdf);
+  overflow-wrap: anywhere;
+}
+
+/* A field on a card: its icon and name above its value. */
+.kanbanCardField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kanbanCardFieldLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: light-dark(#71717a, #898c90);
+}
+
+.kanbanFooter {
+  flex: none;
+  padding: 8px 12px;
+}
+
+.kanbanAdd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  cursor: pointer;
+}
+
+.kanbanAdd:hover {
+  background: light-dark(#f4f4f5, #232425);
+}
+
+.kanbanAddInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid light-dark(#a1a1aa, #52525b);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #202123);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+/* ── gantt ── */
+
+.gantt {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.ganttBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid light-dark(#e4e4e7, #2a2b2d);
+}
+
+.ganttLabels {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  flex: none;
+  border-right: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  background: light-dark(#ffffff, #131416);
+}
+
+.ganttLabelsHeader {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  background: light-dark(#fafafa, #191a1b);
+}
+
+.ganttLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  background: transparent;
+  color: light-dark(#18181b, #d7dbdf);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ganttLabel:hover {
+  background: light-dark(#f7f7f7, #1b1c1e);
+}
+
+.ganttLabelText {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The tag beside the title of a record that has no date. */
+.ganttUnscheduled {
+  flex: none;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: light-dark(#f4f4f5, #232425);
+  color: light-dark(#71717a, #898c90);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.ganttTimeline {
+  position: relative;
+  flex: none;
+}
+
+.ganttHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  background: light-dark(#fafafa, #191a1b);
+}
+
+.ganttHeaderRow {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.ganttHeaderCell {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-right: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  font-size: 12px;
+  white-space: nowrap;
+  color: light-dark(#71717a, #898c90);
+}
+
+/* The month a day belongs to stays in view while its days scroll by. */
+.ganttHeaderRow:first-child .ganttHeaderCell {
+  justify-content: flex-start;
+  overflow: visible;
+  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  font-weight: 500;
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+.ganttHeaderSticky {
+  position: sticky;
+  left: calc(var(--label-w, 220px) + 8px);
+  padding-left: 8px;
+}
+
+.ganttHeaderCell[data-weekend] {
+  color: light-dark(#a1a1aa, #6b6f76);
+}
+
+.ganttHeaderCell[data-today] {
+  font-weight: 600;
+  color: light-dark(#3b82f6, #60a5fa);
+}
+
+.ganttHeaderSub {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.ganttRows {
+  --line: light-dark(#e4e4e7, #2a2b2d);
+  position: relative;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--row-h) - 1px),
+      var(--line) calc(var(--row-h) - 1px),
+      var(--line) var(--row-h)
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--unit) - 1px),
+      var(--line) calc(var(--unit) - 1px),
+      var(--line) var(--unit)
+    );
+}
+
+.ganttWeekend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: light-dark(rgba(0, 0, 0, 0.02), rgba(255, 255, 255, 0.02));
+  pointer-events: none;
+}
+
+.ganttToday {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: #3b82f6;
+  pointer-events: none;
+}
+
+.ganttBar {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.ganttBar[data-dragging] {
+  cursor: grabbing;
+  opacity: 0.92;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.ganttBarLabel {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+}
+
+/* The title is drawn beside the bar when it does not fit inside it. */
+.ganttBarLabel[data-outside] {
+  visibility: hidden;
+}
+
+/* The title beside a bar that is too small for it. It has the background
+   of the row, so that a dependency line passing behind it does not strike
+   through the words. */
+.ganttBarBeside {
+  position: absolute;
+  z-index: 2;
+  max-width: 240px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: light-dark(#ffffff, #131416);
+  color: light-dark(#18181b, #d7dbdf);
+  font: inherit;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ganttHandle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.ganttHandle[data-edge="start"] {
+  left: 0;
+}
+
+.ganttHandle[data-edge="end"] {
+  right: 0;
+}
+
+/* ── record panel ── */
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 24px;
+}
+
+.drawerTitleRow {
+  margin-bottom: 12px;
+}
+
+.drawerTitle input {
+  height: auto;
+  padding: 4px 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.drawerField {
+  display: grid;
+  grid-template-columns: 144px 1fr;
+  align-items: start;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.drawerLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  font-size: 14px;
+  color: light-dark(#71717a, #898c90);
+  overflow-wrap: anywhere;
+}
+
+.drawerValue {
+  min-width: 0;
+}
+
+.drawerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: light-dark(#a1a1aa, #6b6f76);
+}
+
+.drawerDelete {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+/* ── view panels ── */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ruleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ruleThen {
+  width: 100%;
+  font-size: 12px;
+  color: light-dark(#a1a1aa, #6b6f76);
+}
+
+.panelActions {
+  display: flex;
+  gap: 4px;
+}
+
+/* ── the bar under a view ── */
+
+.statsBar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 36px;
+  padding: 4px 4px 0;
+  border-top: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  font-size: 12px;
+  color: light-dark(#71717a, #898c90);
+}
+
+.recordCount {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: light-dark(#ede9fe, #241a31);
+  color: light-dark(#6d28d9, #c4b5fd);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.statName {
+  font-weight: 500;
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+/* ── gallery ── */
+
+.gallery {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.galleryGrid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.galleryGrid[data-size="small"] {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+.galleryGrid[data-size="large"] {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.galleryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-radius: 8px;
+  background: light-dark(#ffffff, #131416);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.galleryCard:hover {
+  border-color: light-dark(#d4d4d8, #3b3c3f);
+}
+
+.galleryCardTitle {
+  overflow: hidden;
+  color: light-dark(#18181b, #d7dbdf);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.galleryCardField {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.galleryCardFieldLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: light-dark(#71717a, #898c90);
+  font-size: 12px;
+}
+
+.galleryFooter {
+  flex: none;
+  padding: 0 12px 12px;
+}
+
+.galleryAdd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px dashed light-dark(#d4d4d8, #3b3c3f);
+  border-radius: 8px;
+  background: transparent;
+  color: light-dark(#71717a, #898c90);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.galleryAdd:hover {
+  border-color: light-dark(#a1a1aa, #52525b);
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+/* ── calendar ── */
+
+.calendar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.calendarTitle {
+  min-width: 120px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.calendarBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.calendarGrid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.calendarWeekdays {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+}
+
+.calendarWeekday {
+  padding: 6px 8px;
+  color: light-dark(#71717a, #898c90);
+  font-size: 12px;
+}
+
+.calendarWeeks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.calendarWeek {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 96px;
+}
+
+.calendarDay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border-right: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+}
+
+.calendarDay[data-outside] {
+  background: light-dark(#fafafa, #17181a);
+}
+
+.calendarDay[data-drop] {
+  background: light-dark(#f4f4f5, #232425);
+}
+
+.calendarDayNumber {
+  color: light-dark(#71717a, #898c90);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.calendarDay[data-today] .calendarDayNumber {
+  color: light-dark(#18181b, #d7dbdf);
+  font-weight: 600;
+}
+
+/* A click on the day itself adds a record, so only the records take clicks. */
+.calendarEvents {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.calendarEvent {
+  display: block;
+  width: 100%;
+  padding: 2px 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: light-dark(#f4f4f5, #27282a);
+  color: light-dark(#18181b, #d7dbdf);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.calendarEvent:hover {
+  background: light-dark(#e4e4e7, #323335);
+}
+
+/* A record that spans days: flat where it goes on, round where it ends. */
+.calendarEvent[data-start]:not([data-end]),
+.calendarEvent[data-end]:not([data-start]) {
+  border-radius: 0;
+}
+
+.calendarEvent[data-start][data-end] {
+  border-radius: 4px;
+}
+
+.calendarSide {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 200px;
+  padding: 12px;
+  overflow-y: auto;
+  border-left: 1px solid light-dark(#e4e4e7, #2a2b2d);
+}
+
+/* ── form ── */
+
+.formView {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.formViewBody {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.formViewSide {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 280px;
+  padding: 12px;
+  overflow-y: auto;
+  border-left: 1px solid light-dark(#e4e4e7, #2a2b2d);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.formTitle {
+  margin: 0;
+  color: light-dark(#18181b, #d7dbdf);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.formDescription {
+  margin: 0;
+  color: light-dark(#71717a, #898c90);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formLabel {
+  color: light-dark(#18181b, #d7dbdf);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.formRequired {
+  color: light-dark(#dc2626, #f87171);
+}
+
+.formSubmit {
+  align-self: flex-start;
+}
+
+.formDone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 0;
+  color: light-dark(#18181b, #d7dbdf);
+}
+
+.formFieldRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.formFieldName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.formShareActions {
+  display: flex;
+  gap: 4px;
+}
+
+/* The page a shared form opens on. */
+.publicForm {
+  min-height: 100vh;
+  padding: 48px 16px;
+  background: light-dark(#ffffff, #131416);
+}
+
+/* ── gantt dependencies ── */
+
+.ganttLinks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ganttLink {
+  fill: none;
+  stroke: light-dark(#a1a1aa, #52525b);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+/* The wide, invisible line a click lands on. */
+.ganttLinkHit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.ganttLinkPreview {
+  stroke-dasharray: 4 3;
+  stroke: light-dark(#3b82f6, #60a5fa);
+}
+
+/* The dot at the end of a bar that a dependency line is drawn from. */
+.ganttLinkHandle {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid light-dark(#3b82f6, #60a5fa);
+  border-radius: 50%;
+  background: light-dark(#ffffff, #131416);
+  cursor: crosshair;
+}
+
+.ganttBar[data-link-target] {
+  outline: 2px solid light-dark(#3b82f6, #60a5fa);
+  outline-offset: 1px;
+}
+

@@ -13,8 +13,20 @@ export type CommandListProps = {
   range: Range;
 };
 
+/** The section of the insert menu an item is listed under. */
+export type SlashMenuGroup =
+  | "basic"
+  | "common"
+  | "layout"
+  | "bases"
+  | "drawing"
+  | "pages"
+  | "template"
+  | "integrations";
+
 export type SlashMenuItemType = {
   title: string;
+  group?: SlashMenuGroup;
   description: string;
   icon: any;
   separator?: true;

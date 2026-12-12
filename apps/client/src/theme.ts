@@ -23,16 +23,16 @@ sharedPortalNode.setAttribute("data-mantine-shared-portal-node", "true");
 document.body.appendChild(sharedPortalNode);
 
 const blue: MantineColorsTuple = [
-  "#e7f3ff",
-  "#d0e4ff",
-  "#a1c6fa",
-  "#6ea6f6",
-  "#458bf2",
-  "#2b7af1",
-  "#0b60d8",
-  "#1b72f2",
-  "#0056c1",
-  "#004aac",
+  "#eff3fe",
+  "#d6e0fd",
+  "#adc4fb",
+  "#83a6f8",
+  "#5786f5",
+  "#2f6bf2",
+  "#1556ef",
+  "#1148cc",
+  "#0e3ba8",
+  "#0a2d85",
 ];
 
 const red: MantineColorsTuple = [

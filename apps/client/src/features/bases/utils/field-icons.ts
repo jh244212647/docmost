@@ -1,0 +1,40 @@
+import {
+  Icon123,
+  IconAlignLeft,
+  IconCalendar,
+  IconCircleDot,
+  IconClock,
+  IconClockEdit,
+  IconLetterT,
+  IconLink,
+  IconMail,
+  IconMathFunction,
+  IconRelationManyToMany,
+  IconSquareCheck,
+  IconTags,
+  IconUser,
+  IconUserEdit,
+  IconUserPlus,
+  type TablerIcon,
+} from "@tabler/icons-react";
+import type { BasePropertyType } from "@/features/bases/types";
+
+/** The icon a field type is shown with outside the grid. */
+export const FIELD_TYPE_ICONS: Record<BasePropertyType, TablerIcon> = {
+  text: IconLetterT,
+  longText: IconAlignLeft,
+  number: Icon123,
+  checkbox: IconSquareCheck,
+  select: IconCircleDot,
+  multiSelect: IconTags,
+  date: IconCalendar,
+  url: IconLink,
+  email: IconMail,
+  person: IconUser,
+  relation: IconRelationManyToMany,
+  formula: IconMathFunction,
+  createdTime: IconClock,
+  updatedTime: IconClockEdit,
+  createdBy: IconUserPlus,
+  updatedBy: IconUserEdit,
+};

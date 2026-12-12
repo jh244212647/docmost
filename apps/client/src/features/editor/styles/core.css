@@ -6,12 +6,33 @@
   --page-header-height: 45px;
   /* softer than pure black and white for long reading, still above 11:1 contrast;
    * on :root so the page loading title can match it */
-  --editor-text-color: var(--mantine-color-gray-9);
+  --editor-text-color: #20242b;
+  /* Document colours. One text colour, one grey for secondary text, one blue
+   * for links and accents, one grey for every line: the page stays quiet
+   * however many kinds of block it holds. */
+  --doc-text-secondary: #646a73;
+  --doc-link: #1556ef;
+  --doc-line: #dedfe2;
+  --doc-surface: #f5f6f7;
+  --doc-accent-tint: #eff3fe;
+  --doc-accent-line: #b9cdfd;
+  --doc-quote-line: #babec3;
+  --doc-done: #93979c;
+  --doc-focus-bar: #e8efff;
 }
 
 /* light-dark() never flips inside a bare :root */
 :root[data-mantine-color-scheme="dark"] {
   --editor-text-color: var(--mantine-color-gray-3);
+  --doc-text-secondary: #a0a6ae;
+  --doc-link: #6aa1ff;
+  --doc-line: #3d4146;
+  --doc-surface: #2a2d31;
+  --doc-accent-tint: #16263b;
+  --doc-accent-line: #27466b;
+  --doc-quote-line: #4b5057;
+  --doc-done: #7b818a;
+  --doc-focus-bar: #1d2a4a;
 }
 
 .ProseMirror {
@@ -107,41 +128,41 @@
   }
 
   code {
-    background-color: light-dark(
-      var(--mantine-color-gray-0),
-      var(--mantine-color-dark-8)
-    );
-    color: #616161;
+    background-color: var(--doc-surface);
+    color: inherit;
   }
 
+  /* A link is blue and has no underline; it underlines on hover. */
   a {
-    color: light-dark(var(--mantine-color-dark-4), var(--mantine-color-dark-1));
-    @mixin light {
-      border-bottom: 0.07em solid var(--mantine-color-dark-0);
-    }
-    @mixin dark {
-      border-bottom: 0.07em solid var(--mantine-color-dark-2);
-    }
-    font-weight: 500;
+    color: var(--doc-link);
+    font-weight: inherit;
     text-decoration: none;
     cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
+  /* A quote is a quiet aside: a thin grey bar and grey text, no fill. */
   blockquote {
-    padding-left: 1rem;
-    border-left: 3px solid
-      light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4));
     margin: 0;
+    padding: 2px 0 2px 16px;
+    border-left: 2px solid var(--doc-quote-line);
+    color: var(--doc-text-secondary);
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
   }
 
   hr {
     border: none;
-    @mixin light {
-      border-top: 1px solid var(--mantine-color-gray-4);
-    }
-    @mixin dark {
-      border-top: 1px solid var(--mantine-color-dark-4);
-    }
+    border-top: 1px solid var(--doc-line);
 
     &:hover {
       cursor: pointer;
@@ -319,10 +340,10 @@
 }
 
 .page-title .ProseMirror h1 {
-  font-size: 2.5rem;
-  font-weight: 700;
+  font-size: 2.25rem;
+  font-weight: 600;
   margin-top: 0;
-  margin-bottom: 0.75em;
+  margin-bottom: 0.4em;
 }
 
 /* The full-page base view positions its title with its own outer

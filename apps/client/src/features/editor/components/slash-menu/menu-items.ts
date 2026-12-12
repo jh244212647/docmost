@@ -1,6 +1,7 @@
 import { getEditorUploadTarget } from "@/features/editor/utils/upload-target";
 import {
   IconBlockquote,
+  IconClick,
   IconCaretRightFilled,
   IconCheckbox,
   IconCode,
@@ -8,6 +9,7 @@ import {
   IconH2,
   IconH3,
   IconInfoCircle,
+  IconCalendarEvent,
   IconForms,
   IconLayoutKanban,
   IconLayoutNavbar,
@@ -21,12 +23,12 @@ import {
   IconFileTypePdf,
   IconPhoto,
   IconTable,
+  IconTimeline,
   IconTypography,
   IconCursorText,
   IconMenu4,
   IconPageBreak,
   IconCalendar,
-  IconCalendarMonth,
   IconClock,
   IconClockHour3,
   IconAppWindow,
@@ -35,7 +37,6 @@ import {
   IconColumns2,
   IconTag,
   IconTags,
-  IconVariable,
   IconMoodSmile,
   IconRotate2,
   IconSuperscript,
@@ -43,6 +44,7 @@ import {
 import {
   CommandProps,
   SlashMenuGroupedItemsType,
+  SlashMenuItemType,
 } from "@/features/editor/components/slash-menu/types";
 import type { Editor } from "@tiptap/core";
 import { uploadImageAction } from "@/features/editor/components/image/upload-image-action.tsx";
@@ -55,9 +57,8 @@ import IconMermaid from "@/components/icons/icon-mermaid";
 import IconDrawio from "@/components/icons/icon-drawio";
 import { IconColumns4 } from "@/components/icons/icon-columns-4";
 import { IconColumns5 } from "@/components/icons/icon-columns-5";
-import { IconChartGantt } from "@/components/icons/icon-chart-gantt";
 import i18n from "@/i18n.ts";
-import { isBetaBaseForms } from "@/lib/config.ts";
+import { requestDocButtonEdit } from "@/features/editor/components/doc-button/doc-button-dialog";
 import {
   AirtableIcon,
   FigmaIcon,
@@ -75,12 +76,12 @@ import { notifications } from "@mantine/notifications";
 import { isIntegrationInstalled } from "@/features/integration/utils/installed-integrations";
 import { requestMicrosoftPicker } from "@/features/microsoft/atoms/microsoft-atoms";
 import { isCloud } from "@/lib/config";
-import { Feature } from "@/ee/features";
 
 const CommandGroups: SlashMenuGroupedItemsType = {
   basic: [
     {
       title: "Text",
+      group: "common",
       description: "Just start typing with plain text.",
       searchTerms: ["p", "paragraph"],
       icon: IconTypography,
@@ -95,6 +96,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Placeholder text",
+      group: "template",
       description: "Show an instruction until someone types here.",
       searchTerms: ["placeholder", "instruction", "hint"],
       icon: IconCursorText,
@@ -104,17 +106,8 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       },
     },
     {
-      title: "Variable",
-      description: "Fill in a named field when using this template.",
-      searchTerms: ["variable", "field", "prefill"],
-      icon: IconVariable,
-      disable: (editor) => !editor.can().insertTemplateVariable?.(),
-      command: ({ editor, range }) => {
-        editor.chain().deleteRange(range).insertTemplateVariable().run();
-      },
-    },
-    {
       title: "To-do list",
+      group: "basic",
       description: "Track tasks with a to-do list.",
       searchTerms: ["todo", "task", "list", "check", "checkbox"],
       icon: IconCheckbox,
@@ -124,6 +117,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Heading 1",
+      group: "basic",
       description: "Big section heading.",
       searchTerms: ["title", "big", "large"],
       icon: IconH1,
@@ -138,6 +132,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Heading 2",
+      group: "basic",
       description: "Medium section heading.",
       searchTerms: ["subtitle", "medium"],
       icon: IconH2,
@@ -152,6 +147,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Heading 3",
+      group: "basic",
       description: "Small section heading.",
       searchTerms: ["subtitle", "small"],
       icon: IconH3,
@@ -166,6 +162,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Bullet list",
+      group: "basic",
       description: "Create a simple bullet list.",
       searchTerms: ["unordered", "point", "list"],
       icon: IconList,
@@ -175,6 +172,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Numbered list",
+      group: "basic",
       description: "Create a list with numbering.",
       searchTerms: ["numbered", "ordered", "list", "ol"],
       icon: IconListNumbers,
@@ -184,6 +182,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Quote",
+      group: "basic",
       description: "Create block quote.",
       searchTerms: ["blockquote", "quotes"],
       icon: IconBlockquote,
@@ -192,6 +191,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Code",
+      group: "basic",
       description: "Insert code snippet.",
       searchTerms: ["codeblock"],
       icon: IconCode,
@@ -200,6 +200,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Divider",
+      group: "layout",
       description: "Insert horizontal rule divider",
       searchTerms: ["horizontal rule", "hr"],
       icon: IconMenu4,
@@ -208,6 +209,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Page break",
+      group: "layout",
       description: "Insert a page break for printing.",
       searchTerms: ["page", "break", "pagebreak", "print"],
       icon: IconPageBreak,
@@ -216,6 +218,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Footnote",
+      group: "layout",
       description: "Insert a footnote reference.",
       searchTerms: ["footnote", "reference", "citation", "note"],
       icon: IconSuperscript,
@@ -226,6 +229,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Image",
+      group: "common",
       description: "Upload any image from your device.",
       searchTerms: ["photo", "picture", "media", "file", "attachment"],
       icon: IconPhoto,
@@ -258,6 +262,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Video",
+      group: "common",
       description: "Upload any video from your device.",
       searchTerms: ["video", "mp4", "media", "file", "attachment"],
       icon: IconMovie,
@@ -290,6 +295,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Audio",
+      group: "common",
       description: "Upload any audio from your device.",
       searchTerms: [
         "audio",
@@ -330,6 +336,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Embed PDF",
+      group: "integrations",
       description: "Upload and embed a PDF file.",
       searchTerms: ["pdf", "document", "embed"],
       icon: IconFileTypePdf,
@@ -360,6 +367,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "File attachment",
+      group: "common",
       description: "Upload any file from your device.",
       searchTerms: ["file", "attachment", "upload", "csv", "zip"],
       icon: IconPaperclip,
@@ -392,6 +400,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Table",
+      group: "common",
       description: "Insert a table.",
       searchTerms: ["table", "rows", "columns"],
       icon: IconTable,
@@ -405,58 +414,75 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Base (Inline)",
+      group: "bases",
       description: "Insert an inline base on this page",
-      searchTerms: ["base", "database", "table", "grid", "spreadsheet"],
+      searchTerms: [
+        "base",
+        "database",
+        "table",
+        "grid",
+        "spreadsheet",
+        "多维表格",
+        "数据表",
+      ],
       icon: IconTable,
-      requiresBases: true,
       command: ({ editor, range }: CommandProps) => {
         insertBaseEmbedBlock(editor, { range });
       },
     },
     {
       title: "Kanban",
-      description: "Insert a kanban board on this page",
-      searchTerms: ["kanban", "board", "cards", "status", "task", "database"],
+      group: "bases",
+      description: "Insert a kanban base on this page",
+      searchTerms: ["kanban", "board", "看板"],
       icon: IconLayoutKanban,
-      requiresBases: true,
       command: ({ editor, range }: CommandProps) => {
-        insertBaseEmbedBlock(editor, { range, template: "kanban" });
+        insertBaseEmbedBlock(editor, { range, viewType: "kanban" });
+      },
+    },
+    {
+      title: "Gantt",
+      group: "bases",
+      description: "Insert a gantt base on this page",
+      searchTerms: ["gantt", "timeline", "roadmap", "甘特图"],
+      icon: IconTimeline,
+      command: ({ editor, range }: CommandProps) => {
+        insertBaseEmbedBlock(editor, { range, viewType: "gantt" });
+      },
+    },
+    {
+      title: "Gallery",
+      group: "bases",
+      description: "Insert a gallery base on this page",
+      searchTerms: ["gallery", "cards", "画册", "图库"],
+      icon: IconPhoto,
+      command: ({ editor, range }: CommandProps) => {
+        insertBaseEmbedBlock(editor, { range, viewType: "gallery" });
       },
     },
     {
       title: "Calendar",
-      description: "Insert a calendar on this page",
-      searchTerms: ["calendar", "schedule", "events", "planner", "database"],
-      icon: IconCalendarMonth,
-      requiresBases: true,
+      group: "bases",
+      description: "Insert a calendar base on this page",
+      searchTerms: ["calendar", "schedule", "日历"],
+      icon: IconCalendarEvent,
       command: ({ editor, range }: CommandProps) => {
-        insertBaseEmbedBlock(editor, { range, template: "calendar" });
-      },
-    },
-    {
-      title: "Timeline",
-      description: "Insert a timeline on this page",
-      searchTerms: ["timeline", "gantt", "roadmap", "schedule", "database"],
-      icon: IconChartGantt,
-      requiresFeature: Feature.BASE_TIMELINE,
-      requiresBases: true,
-      command: ({ editor, range }: CommandProps) => {
-        insertBaseEmbedBlock(editor, { range, template: "timeline" });
+        insertBaseEmbedBlock(editor, { range, viewType: "calendar" });
       },
     },
     {
       title: "Form",
-      description: "Insert a form that collects responses into a base",
-      searchTerms: ["form", "survey", "questionnaire", "responses", "database"],
+      group: "bases",
+      description: "Insert a form base on this page",
+      searchTerms: ["form", "survey", "表单"],
       icon: IconForms,
-      requiresBases: true,
-      disable: () => !isBetaBaseForms(),
       command: ({ editor, range }: CommandProps) => {
-        insertBaseEmbedBlock(editor, { range, template: "form" });
+        insertBaseEmbedBlock(editor, { range, viewType: "form" });
       },
     },
     {
       title: "Toggle block",
+      group: "common",
       description: "Insert collapsible block.",
       searchTerms: ["collapsible", "block", "toggle", "details", "expand"],
       icon: IconCaretRightFilled,
@@ -465,6 +491,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Tabs",
+      group: "layout",
       description: "Insert a multi-tab content block.",
       searchTerms: ["tabs", "tabbed", "multi", "panel"],
       icon: IconLayoutNavbar,
@@ -474,6 +501,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Callout",
+      group: "common",
       description: "Insert callout notice.",
       searchTerms: [
         "callout",
@@ -484,13 +512,41 @@ const CommandGroups: SlashMenuGroupedItemsType = {
         "success",
         "error",
         "danger",
+        // The name the block goes by in Feishu, and the one it had here before.
+        "高亮块",
+        "提示块",
+        "highlight block",
       ],
       icon: IconInfoCircle,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).toggleCallout().run(),
     },
     {
+      title: "Button",
+      group: "common",
+      description: "Insert a button.",
+      searchTerms: ["button", "link", "cta", "action", "url", "copy"],
+      icon: IconClick,
+      command: ({ editor, range }: CommandProps) => {
+        // No focus() in this chain: Tiptap applies it a frame later, which
+        // would take the focus back from the settings dialog that opens as
+        // soon as the button is inserted.
+        editor
+          .chain()
+          .deleteRange(range)
+          .insertDocButton({ text: i18n.t("Open hyperlink") })
+          .run();
+        // The new button is selected; ask it to open its settings.
+        const { selection } = editor.state;
+        const node = (selection as { node?: { type: { name: string } } }).node;
+        if (node?.type.name === "docButton") {
+          requestDocButtonEdit(selection.from, true);
+        }
+      },
+    },
+    {
       title: "Math inline",
+      group: "common",
       description: "Insert inline math equation.",
       searchTerms: [
         "math",
@@ -515,6 +571,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Math block",
+      group: "common",
       description: "Insert math equation",
       searchTerms: [
         "math",
@@ -532,6 +589,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Mermaid diagram",
+      group: "drawing",
       description: "Insert mermaid diagram",
       searchTerms: ["mermaid", "diagrams", "chart", "uml"],
       icon: IconMermaid,
@@ -546,6 +604,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Draw.io (diagrams.net)",
+      group: "drawing",
       description: "Insert and design Drawio diagrams",
       searchTerms: ["drawio", "diagrams", "charts", "uml", "whiteboard"],
       icon: IconDrawio,
@@ -554,6 +613,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Excalidraw (Whiteboard)",
+      group: "drawing",
       description: "Draw and sketch excalidraw diagrams",
       searchTerms: ["diagrams", "draw", "sketch", "whiteboard"],
       icon: IconExcalidraw,
@@ -562,6 +622,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Date",
+      group: "common",
       description: "Pick a date",
       searchTerms: ["Today", "Calendar"],
       icon: IconCalendar,
@@ -570,6 +631,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Time",
+      group: "common",
       description: "Insert current time",
       searchTerms: ["time", "now", "clock"],
       icon: IconClock,
@@ -589,6 +651,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Status",
+      group: "common",
       description: "Insert inline status badge.",
       searchTerms: ["status", "badge", "label", "lozenge"],
       icon: IconTag,
@@ -603,6 +666,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Emoji",
+      group: "common",
       description: "Insert emoji.",
       searchTerms: ["emoji", "icon", "smiley", "emoticon", "symbol", "reaction"],
       icon: IconMoodSmile,
@@ -612,6 +676,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Subpages (Child pages)",
+      group: "common",
       description: "List all subpages of the current page",
       searchTerms: [
         "subpages",
@@ -628,6 +693,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Recently updated",
+      group: "pages",
       description: "List recently updated pages",
       searchTerms: ["recent pages", "updates", "activity", "recently-updated"],
       icon: IconClockHour3,
@@ -637,6 +703,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Pages by label",
+      group: "pages",
       description: "List pages that match selected labels.",
       searchTerms: ["tags", "labels", "pages", "content by label"],
       icon: IconTags,
@@ -646,6 +713,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Synced block",
+      group: "common",
       description: "Create a block that stays in sync across pages.",
       searchTerms: [
         "sync",
@@ -668,6 +736,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "2 Columns",
+      group: "layout",
       description: "Split content into two columns.",
       searchTerms: ["columns", "layout", "split", "side"],
       icon: IconColumns2,
@@ -681,6 +750,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "3 Columns",
+      group: "layout",
       description: "Split content into three columns.",
       searchTerms: ["columns", "layout", "split", "triple"],
       icon: IconColumns3,
@@ -694,6 +764,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "4 Columns",
+      group: "layout",
       description: "Split content into four columns.",
       searchTerms: ["columns", "layout", "split"],
       icon: IconColumns4,
@@ -707,6 +778,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "5 Columns",
+      group: "layout",
       description: "Split content into five columns.",
       searchTerms: ["columns", "layout", "split"],
       icon: IconColumns5,
@@ -720,6 +792,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Iframe embed",
+      group: "layout",
       description: "Embed any Iframe",
       searchTerms: ["iframe"],
       icon: IconAppWindow,
@@ -734,6 +807,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Airtable",
+      group: "integrations",
       description: "Embed Airtable",
       searchTerms: ["airtable"],
       icon: AirtableIcon,
@@ -748,6 +822,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Loom",
+      group: "integrations",
       description: "Embed Loom video",
       searchTerms: ["loom"],
       icon: LoomIcon,
@@ -762,6 +837,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Figma",
+      group: "integrations",
       description: "Embed Figma files",
       searchTerms: ["figma"],
       icon: FigmaIcon,
@@ -776,6 +852,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Typeform",
+      group: "integrations",
       description: "Embed Typeform",
       searchTerms: ["typeform"],
       icon: TypeformIcon,
@@ -790,6 +867,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Miro",
+      group: "integrations",
       description: "Embed Miro board",
       searchTerms: ["miro"],
       icon: MiroIcon,
@@ -804,6 +882,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "YouTube",
+      group: "integrations",
       description: "Embed YouTube video",
       searchTerms: ["youtube", "yt", "media", "video"],
       icon: YoutubeIcon,
@@ -818,6 +897,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Vimeo",
+      group: "integrations",
       description: "Embed Vimeo video",
       searchTerms: ["vimeo"],
       icon: VimeoIcon,
@@ -832,6 +912,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Framer",
+      group: "integrations",
       description: "Embed Framer prototype",
       searchTerms: ["framer"],
       icon: FramerIcon,
@@ -846,6 +927,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "Google Drive",
+      group: "integrations",
       description: "Embed Google Docs, Sheets, Slides or Drive files",
       searchTerms: [
         "google drive",
@@ -869,6 +951,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
     },
     {
       title: "SharePoint file",
+      group: "integrations",
       description: "Embed a SharePoint file",
       searchTerms: ["sharepoint", "onedrive", "microsoft", "office", "word", "excel", "powerpoint", "m365"],
       icon: Microsoft365Icon,
@@ -894,6 +977,29 @@ const CommandGroups: SlashMenuGroupedItemsType = {
   ],
 };
 
+// The sections of the insert menu, in the order they are listed.
+const GROUP_ORDER = [
+  "basic",
+  "common",
+  "layout",
+  "bases",
+  "drawing",
+  "pages",
+  "template",
+  "integrations",
+] as const;
+
+export const SLASH_MENU_GROUP_LABELS: Record<string, string> = {
+  basic: "Basic",
+  common: "Common",
+  layout: "Layout",
+  bases: "Bases",
+  drawing: "Drawing",
+  pages: "Pages",
+  template: "Template",
+  integrations: "Integrations",
+};
+
 // The editor can turn a typed apostrophe into a smart quote while searching.
 const normalizeSearchText = (value: string) =>
   value.toLowerCase().replace(/[‘’]/g, "'");
@@ -910,7 +1016,6 @@ export const getSuggestionItems = ({
   const search = normalizeSearchText(query);
   const containsSearch = (value: string) =>
     normalizeSearchText(value).includes(search);
-  const filteredGroups: SlashMenuGroupedItemsType = {};
 
   const titleMatchRank = (title: string) =>
     Math.min(
@@ -932,27 +1037,34 @@ export const getSuggestionItems = ({
     return false;
   };
 
-  for (const [group, items] of Object.entries(CommandGroups)) {
-    const filteredItems = items.filter((item) => {
-      if (excludeItems?.has(item.title)) return false;
-      if (editor && item.disable?.(editor)) return false;
-      const translatedTitle = i18n.t(item.title);
-      const translatedDescription = i18n.t(item.description);
-      return (
-        fuzzyMatch(search, item.title) ||
-        fuzzyMatch(search, translatedTitle) ||
-        containsSearch(item.description) ||
-        containsSearch(translatedDescription) ||
-        (item.searchTerms &&
-          item.searchTerms.some(
-            (term: string) =>
-              containsSearch(term) || containsSearch(i18n.t(term)),
-          ))
-      );
-    });
+  const byGroup = new Map<string, SlashMenuItemType[]>();
+  for (const item of CommandGroups.basic) {
+    if (excludeItems?.has(item.title)) continue;
+    if (editor && item.disable?.(editor)) continue;
+    const translatedTitle = i18n.t(item.title);
+    const translatedDescription = i18n.t(item.description);
+    const matches =
+      fuzzyMatch(search, item.title) ||
+      fuzzyMatch(search, translatedTitle) ||
+      containsSearch(item.description) ||
+      containsSearch(translatedDescription) ||
+      (item.searchTerms &&
+        item.searchTerms.some(
+          (term: string) => containsSearch(term) || containsSearch(i18n.t(term)),
+        ));
+    if (!matches) continue;
 
-    if (filteredItems.length) {
-      filteredGroups[group] = filteredItems.sort(
+    const group = item.group ?? "common";
+    const list = byGroup.get(group);
+    if (list) list.push(item);
+    else byGroup.set(group, [item]);
+  }
+
+  const filteredGroups: SlashMenuGroupedItemsType = {};
+  for (const group of GROUP_ORDER) {
+    const list = byGroup.get(group);
+    if (list?.length) {
+      filteredGroups[group] = list.sort(
         (a, b) => titleMatchRank(a.title) - titleMatchRank(b.title),
       );
     }

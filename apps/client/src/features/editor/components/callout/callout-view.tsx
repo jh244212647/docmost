@@ -1,49 +1,70 @@
 import { NodeViewContent, NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import {
   IconAlertTriangleFilled,
+  IconBulbFilled,
   IconCircleCheckFilled,
   IconCircleXFilled,
   IconInfoCircleFilled,
-  IconNotes,
 } from "@tabler/icons-react";
-import { Alert } from "@mantine/core";
+import type { CSSProperties } from "react";
+import clsx from "clsx";
 import classes from "./callout.module.css";
-import { CalloutType } from "@docmost/editor-ext";
+import {
+  CalloutType,
+  getReadableTextColor,
+  sanitizeCalloutColor,
+} from "@docmost/editor-ext";
 
 export default function CalloutView(props: NodeViewProps) {
   const { node } = props;
-  const { type, icon } = node.attrs;
+  const { type, icon, backgroundColor, borderColor, textColor } = node.attrs;
+
+  const background = sanitizeCalloutColor(backgroundColor);
+  const border = sanitizeCalloutColor(borderColor);
+  // A custom fill without an explicit text colour picks black or white, so the
+  // block stays readable whichever theme the reader is on.
+  const text =
+    sanitizeCalloutColor(textColor) ??
+    (background ? getReadableTextColor(background) : null);
+
+  const style = {
+    ...(background && { "--callout-bg": background }),
+    ...(border && { "--callout-border": border }),
+    ...(text && { "--callout-text": text }),
+    // A custom fill makes the type's accent colour meaningless (a blue icon on
+    // a blue panel), so the icon follows the text colour instead.
+    ...(background && { "--callout-accent": text ?? "currentColor" }),
+  } as CSSProperties;
 
   return (
     <NodeViewWrapper>
-      <Alert
-        variant="light"
-        title=""
-        color={getCalloutColor(type)}
-        icon={getCalloutIcon(type, icon)}
-        p="xs"
-        classNames={{
-          root: classes.root,
-          message: classes.message,
-          icon: classes.icon,
-        }}
+      <div
+        className={clsx(
+          classes.root,
+          type === "default" ? classes.typeDefault : classes[type] ?? classes.info,
+        )}
+        style={style}
+        data-callout-type={type}
       >
-        <NodeViewContent />
-      </Alert>
+        <span className={classes.icon} contentEditable={false}>
+          {getCalloutIcon(type, icon)}
+        </span>
+        <NodeViewContent className={classes.content} />
+      </div>
     </NodeViewWrapper>
   );
 }
 
 function getCalloutIcon(type: CalloutType, customIcon?: string) {
   if (customIcon && customIcon.trim() !== "") {
-    return <span style={{ fontSize: "18px" }}>{customIcon}</span>;
+    return <span className={classes.emoji}>{customIcon}</span>;
   }
 
   switch (type) {
     case "info":
       return <IconInfoCircleFilled />;
     case "note":
-      return <IconNotes />;
+      return <IconBulbFilled />;
     case "success":
       return <IconCircleCheckFilled />;
     case "warning":
@@ -52,24 +73,5 @@ function getCalloutIcon(type: CalloutType, customIcon?: string) {
       return <IconCircleXFilled />;
     default:
       return <IconInfoCircleFilled />;
-  }
-}
-
-function getCalloutColor(type: CalloutType) {
-  switch (type) {
-    case "info":
-      return "blue";
-    case "note":
-      return "grape";
-    case "success":
-      return "green";
-    case "warning":
-      return "orange";
-    case "danger":
-      return "red";
-    case "default":
-      return "gray";
-    default:
-      return "blue";
   }
 }

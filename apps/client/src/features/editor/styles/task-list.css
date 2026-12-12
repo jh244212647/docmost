@@ -35,5 +35,12 @@ ul[data-type="taskList"] li > label input[type="checkbox"] {
     width: 1em;
     height: 1em;
     cursor: pointer;
+    accent-color: var(--doc-link);
+}
+
+/* A finished task recedes: grey text with a line through it. */
+ul[data-type="taskList"] li[data-checked="true"] > div {
+    color: var(--doc-done);
+    text-decoration: line-through;
 }
 

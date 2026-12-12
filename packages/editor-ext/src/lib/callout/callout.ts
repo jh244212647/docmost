@@ -6,7 +6,13 @@ import {
 } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
 import { ReactNodeViewRenderer } from "@tiptap/react";
-import { CalloutType, getValidCalloutType } from "./utils";
+import {
+  CalloutColors,
+  CalloutType,
+  getCalloutStyle,
+  getValidCalloutType,
+  sanitizeCalloutColor,
+} from "./utils";
 
 export interface CalloutOptions {
   HTMLAttributes: Record<string, any>;
@@ -22,6 +28,12 @@ export interface CalloutAttributes {
    * The custom icon name for the callout.
    */
   icon?: string;
+  /**
+   * Custom colours. Null means "use the colour of the callout type".
+   */
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  textColor?: string | null;
 }
 
 declare module "@tiptap/core" {
@@ -32,6 +44,8 @@ declare module "@tiptap/core" {
       toggleCallout: (attributes?: CalloutAttributes) => ReturnType;
       updateCalloutType: (type: CalloutType) => ReturnType;
       updateCalloutIcon: (icon: string) => ReturnType;
+      updateCalloutColors: (colors: CalloutColors) => ReturnType;
+      resetCalloutColors: () => ReturnType;
     };
   }
 }
@@ -71,6 +85,42 @@ export const Callout = Node.create<CalloutOptions>({
           "data-callout-icon": attributes.icon,
         }),
       },
+      backgroundColor: {
+        default: null,
+        parseHTML: (element) =>
+          sanitizeCalloutColor(
+            element.getAttribute("data-callout-background-color") ||
+              element.style.backgroundColor,
+          ),
+        renderHTML: (attributes) =>
+          attributes.backgroundColor
+            ? { "data-callout-background-color": attributes.backgroundColor }
+            : {},
+      },
+      borderColor: {
+        default: null,
+        parseHTML: (element) =>
+          sanitizeCalloutColor(
+            element.getAttribute("data-callout-border-color") ||
+              element.style.borderColor,
+          ),
+        renderHTML: (attributes) =>
+          attributes.borderColor
+            ? { "data-callout-border-color": attributes.borderColor }
+            : {},
+      },
+      textColor: {
+        default: null,
+        parseHTML: (element) =>
+          sanitizeCalloutColor(
+            element.getAttribute("data-callout-text-color") ||
+              element.style.color,
+          ),
+        renderHTML: (attributes) =>
+          attributes.textColor
+            ? { "data-callout-text-color": attributes.textColor }
+            : {},
+      },
     };
   },
 
@@ -82,13 +132,15 @@ export const Callout = Node.create<CalloutOptions>({
     ];
   },
 
-  renderHTML({ HTMLAttributes }) {
+  renderHTML({ node, HTMLAttributes }) {
+    const style = getCalloutStyle(node.attrs);
     return [
       "div",
       mergeAttributes(
         { "data-type": this.name },
         this.options.HTMLAttributes,
-        HTMLAttributes
+        HTMLAttributes,
+        style ? { style } : {},
       ),
       0,
     ];
@@ -126,6 +178,24 @@ export const Callout = Node.create<CalloutOptions>({
         ({ commands }) =>
           commands.updateAttributes("callout", {
             icon: icon || null,
+          }),
+
+      updateCalloutColors:
+        (colors: CalloutColors) =>
+        ({ commands }) =>
+          commands.updateAttributes("callout", {
+            backgroundColor: sanitizeCalloutColor(colors.backgroundColor),
+            borderColor: sanitizeCalloutColor(colors.borderColor),
+            textColor: sanitizeCalloutColor(colors.textColor),
+          }),
+
+      resetCalloutColors:
+        () =>
+        ({ commands }) =>
+          commands.updateAttributes("callout", {
+            backgroundColor: null,
+            borderColor: null,
+            textColor: null,
           }),
     };
   },

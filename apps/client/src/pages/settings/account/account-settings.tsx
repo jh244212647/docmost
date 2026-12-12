@@ -7,7 +7,6 @@ import { Link } from "react-router-dom";
 import AccountAvatar from "@/features/user/components/account-avatar";
 import SettingsTitle from "@/components/settings/settings-title.tsx";
 import { useTranslation } from "react-i18next";
-import { AccountMfaSection } from "@/features/user/components/account-mfa-section";
 import SessionList from "@/features/session/components/session-list";
 import { DocumentTitle } from "@/components/ui/document-title.tsx";
 import { currentUserAtom } from "@/features/user/atoms/current-user-atom.ts";
@@ -41,10 +40,6 @@ export default function AccountSettings() {
       <Divider my="lg" />
 
       <ChangePassword />
-
-      <Divider my="lg" />
-
-      <AccountMfaSection />
 
       <Divider my="lg" />
 

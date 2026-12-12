@@ -16,7 +16,6 @@ import {
   IconPlus,
   IconSearch,
   IconSettings,
-  IconTemplate,
   IconTrash,
 } from "@tabler/icons-react";
 import {
@@ -53,14 +52,6 @@ import { FavoriteIcon } from "@/features/favorite/components/favorite-icon";
 import { mobileSidebarAtom } from "@/components/layouts/global/hooks/atoms/sidebar-atom.ts";
 import { useToggleSidebar } from "@/components/layouts/global/hooks/hooks/use-toggle-sidebar.ts";
 import { searchSpotlight } from "@/features/search/constants";
-const TemplatePickerModal = React.lazy(
-  () => import("@/ee/template/components/template-picker-modal"),
-);
-import { useHasFeature } from "@/ee/hooks/use-feature";
-import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
-import { Feature } from "@/ee/features";
-import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
-import { ErrorBoundary } from "react-error-boundary";
 
 export function SpaceSidebar() {
   const { t } = useTranslation();
@@ -259,13 +250,6 @@ function SpaceMenu({
     useDisclosure(false);
   const [exportOpened, { open: openExportModal, close: closeExportModal }] =
     useDisclosure(false);
-  const [
-    templatePickerOpened,
-    { open: openTemplatePicker, close: closeTemplatePicker },
-  ] = useDisclosure(false);
-  const hasTemplates = useHasFeature(Feature.TEMPLATES);
-  const upgradeLabel = useUpgradeLabel();
-  const { exportDisabled, exportDisabledLabel } = useExportDisabled(spaceSlug);
 
   const { data: watchStatus } = useSpaceWatchStatusQuery(spaceId);
   const watchMutation = useWatchSpaceMutation();
@@ -330,27 +314,6 @@ function SpaceMenu({
           {canManagePages && (
             <>
               <Menu.Divider />
-              <Tooltip
-                label={upgradeLabel}
-                disabled={hasTemplates}
-                position="right"
-                withArrow
-              >
-                <Menu.Item
-                  onClick={hasTemplates ? openTemplatePicker : undefined}
-                  leftSection={<IconTemplate size={16} />}
-                  data-disabled={!hasTemplates || undefined}
-                  aria-disabled={!hasTemplates || undefined}
-                >
-                  {t("Templates")}
-                </Menu.Item>
-              </Tooltip>
-            </>
-          )}
-
-          {canManagePages && (
-            <>
-              <Menu.Divider />
 
               <Menu.Item
                 onClick={openImportModal}
@@ -359,21 +322,12 @@ function SpaceMenu({
                 {t("Import pages")}
               </Menu.Item>
 
-              <Tooltip
-                label={exportDisabledLabel}
-                disabled={!exportDisabled}
-                position="right"
-                withArrow
+              <Menu.Item
+                onClick={openExportModal}
+                leftSection={<IconFileExport size={16} />}
               >
-                <Menu.Item
-                  onClick={exportDisabled ? undefined : openExportModal}
-                  leftSection={<IconFileExport size={16} />}
-                  data-disabled={exportDisabled || undefined}
-                  aria-disabled={exportDisabled || undefined}
-                >
-                  {t("Export space")}
-                </Menu.Item>
-              </Tooltip>
+                {t("Export space")}
+              </Menu.Item>
 
               <Menu.Divider />
 
@@ -411,18 +365,6 @@ function SpaceMenu({
             onClose={closeExportModal}
           />
         </>
-      )}
-
-      {hasTemplates && templatePickerOpened && (
-        <ErrorBoundary fallbackRender={() => null}>
-          <React.Suspense fallback={null}>
-            <TemplatePickerModal
-              opened={templatePickerOpened}
-              onClose={closeTemplatePicker}
-              initialSpaceId={spaceId}
-            />
-          </React.Suspense>
-        </ErrorBoundary>
       )}
     </>
   );

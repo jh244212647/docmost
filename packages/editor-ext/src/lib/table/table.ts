@@ -47,6 +47,36 @@ function navigateToCell(direction: 1 | -1): Command {
 }
 
 export const CustomTable = Table.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      // Whole-table alignment. Left is the default flow, so only center and
+      // right are stored.
+      align: {
+        default: null,
+        parseHTML: (element) => {
+          const value = element.getAttribute("data-align");
+          return value === "left" || value === "center" || value === "right"
+            ? value
+            : null;
+        },
+        renderHTML: (attributes) =>
+          attributes.align ? { "data-align": attributes.align } : {},
+      },
+      // Visual preset: null (full grid), "striped" or "lines".
+      variant: {
+        default: null,
+        parseHTML: (element) => {
+          const value = element.getAttribute("data-table-variant");
+          return value === "striped" || value === "lines" ? value : null;
+        },
+        renderHTML: (attributes) =>
+          attributes.variant
+            ? { "data-table-variant": attributes.variant }
+            : {},
+      },
+    };
+  },
 
   addProseMirrorPlugins() {
     const plugins = this.parent?.() ?? [];

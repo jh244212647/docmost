@@ -21,6 +21,28 @@
   }
 }
 
+/* The empty line the caret is on: a pale bar in the margin marks it as the
+   place to type. Only top-level paragraphs get one. */
+.ProseMirror > p.is-cursor-empty {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    width: 2px;
+    height: 1.25em;
+    transform: translateY(-50%);
+    border-radius: 1px;
+    background-color: var(--doc-focus-bar);
+
+    @media print {
+      display: none;
+    }
+  }
+}
+
 .ProseMirror table .is-editor-empty:first-child::before,
 .ProseMirror table .is-empty::before {
   display: none;

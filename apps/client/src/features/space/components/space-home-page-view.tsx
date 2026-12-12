@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import ReadonlyPageEditor from "@/features/editor/readonly-page-editor.tsx";
 import { PagesByLabelContext } from "@/features/editor/components/pages-by-label/pages-by-label-context";
 import { SpaceHomeContext } from "@/features/editor/components/subpages/space-home-context";
-import { BaseView } from "@/ee/base/components/base-view";
+import { BaseView } from "@/features/bases/components/base-view";
 import { usePageQuery } from "@/features/page/queries/page-query.ts";
 import { buildPageUrl } from "@/features/page/page.utils.ts";
 import { userAtom } from "@/features/user/atoms/current-user-atom.ts";

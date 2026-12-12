@@ -36,6 +36,11 @@ export function updateColumns(
   const preferredWidth = getPreferredTableWidth(widths);
   table.style.setProperty('--table-preferred-width', preferredWidth);
 
+  // "fixed" once every column carries a width (the reader has resized them),
+  // otherwise the table still has automatic columns.
+  table.dataset.widthMode =
+    widths.length > 0 && widths.every((width) => width) ? 'fixed' : 'auto';
+
   const hasUserWidth =
     node.attrs.style &&
     typeof node.attrs.style === 'string' &&
@@ -47,6 +52,20 @@ export function updateColumns(
   } else {
     table.style.width = '';
     table.style.minWidth = `${totalWidth}px`;
+  }
+}
+
+function applyTableAttributes(node: ProseMirrorNode, table: HTMLTableElement) {
+  if (node.attrs.align) {
+    table.dataset.align = node.attrs.align;
+  } else {
+    delete table.dataset.align;
+  }
+
+  if (node.attrs.variant) {
+    table.dataset.tableVariant = node.attrs.variant;
+  } else {
+    delete table.dataset.tableVariant;
   }
 }
 
@@ -76,6 +95,7 @@ export class TableView implements NodeView {
 
     this.colgroup = this.table.appendChild(document.createElement('colgroup'));
     updateColumns(node, this.colgroup, this.table, cellMinWidth);
+    applyTableAttributes(node, this.table);
     this.contentDOM = this.table.appendChild(document.createElement('tbody'));
   }
 
@@ -84,6 +104,7 @@ export class TableView implements NodeView {
 
     this.node = node;
     updateColumns(node, this.colgroup, this.table, this.cellMinWidth);
+    applyTableAttributes(node, this.table);
 
     return true;
   }

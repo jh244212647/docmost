@@ -1,29 +1,33 @@
-// Docmost design tokens for the light scheme.
+// Docmost design tokens for the light scheme. The values follow the Feishu
+// document palette: one near-black text colour, one grey for secondary text,
+// one blue for links and accents, and one grey for every visible line.
 import { DEFAULT_THEME } from "@mantine/core";
 
 export const docmostColors = {
-  canvas: "#f3f4f6",
+  canvas: "#f5f6f7",
   panel: "#ffffff",
-  text: "#111318",
-  textSecondary: "#5b616e",
+  text: "#20242b",
+  textSecondary: "#646a73",
+  // Kept darker than the palette's tertiary grey (#8f959e, 3:1 on white) so
+  // placeholder text clears WCAG AA 4.5:1.
   textTertiary: "#6b7280",
-  accent: "#0b60d8",
-  accentHover: "#0a55c0",
-  accentRing: "rgba(11, 96, 216, 0.15)",
-  lineSection: "#eaecf0",
-  lineRow: "#f0f1f4",
-  lineHeader: "#eef0f3",
+  accent: "#1556ef",
+  accentHover: "#1148cc",
+  accentRing: "rgba(21, 86, 239, 0.15)",
+  lineSection: "#dedfe2",
+  lineRow: "#e8eaed",
+  lineHeader: "#dedfe2",
   surfaceSubtle: "#fafbfc",
   // Below WCAG's 3:1 non-text contrast for input borders.
   fieldBorder: "#d4d7dd",
-  buttonBorder: "#e3e5e9",
-  hoverGhost: "#f3f4f6",
+  buttonBorder: "#dedfe2",
+  hoverGhost: "#f5f6f7",
   hoverSecondary: "#f8f9fb",
   disabledBg: "#eceef1",
   disabledText: "#9aa0aa",
   readonlyBg: "#f6f7f9",
   readonlyBorder: "#eaecf0",
-  readonlyText: "#5b616e",
+  readonlyText: "#646a73",
   error: "#bc2727",
   // Destructive ghost button hover: error at 6%.
   destructiveHover: "rgba(188, 39, 39, 0.06)",
@@ -52,8 +56,8 @@ export const docmostMantineRemaps = {
 export type DocmostStatusColor = "neutral" | "blue" | "violet" | "orange" | "green" | "yellow" | "red";
 
 export const docmostStatusColors: Record<DocmostStatusColor, { bg: string; text: string }> = {
-  neutral: { bg: "#eef0f3", text: "#5b616e" },
-  blue: { bg: "#edf3fd", text: "#0a55c0" },
+  neutral: { bg: "#f2f3f5", text: "#646a73" },
+  blue: { bg: "#eff3fe", text: "#1556ef" },
   violet: { bg: "#f3f0fe", text: "#5b3cc4" },
   orange: { bg: "#fdf1e7", text: "#a63508" },
   green: { bg: "#ebf7ee", text: "#1b5e20" },
@@ -69,7 +73,7 @@ export const docmostShadows = {
   popover: "0 0 0 1px rgba(17, 19, 24, 0.06), 0 16px 40px -12px rgba(17, 19, 24, 0.28)",
   modal: "0 0 0 1px rgba(17, 19, 24, 0.06), 0 24px 48px -12px rgba(17, 19, 24, 0.28)",
   selected: "0 0 0 1px rgba(17, 19, 24, 0.06), 0 1px 2px rgba(17, 19, 24, 0.06)",
-  buttonPrimary: "0 1px 2px rgba(11, 96, 216, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
+  buttonPrimary: "0 1px 2px rgba(21, 86, 239, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
   buttonSecondary: "0 1px 1px rgba(17, 19, 24, 0.04)",
   input: "0 1px 2px rgba(17, 19, 24, 0.04)",
   switchThumb: "0 1px 2px rgba(17, 19, 24, 0.2)",

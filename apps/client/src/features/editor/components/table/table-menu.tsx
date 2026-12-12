@@ -21,6 +21,7 @@ import { NodeBubbleMenu } from "@/features/editor/components/bubble-menu/node-bu
 import { isCellSelection, isEditorReady, isTextSelected } from "@docmost/editor-ext";
 import { useTranslation } from "react-i18next";
 import classes from "../common/toolbar-menu.module.css";
+import { TableAlignVariant } from "@/features/editor/components/table/table-align-variant.tsx";
 
 export const TableMenu = React.memo(
   ({ editor }: EditorMenuProps): JSX.Element => {
@@ -241,6 +242,10 @@ export const TableMenu = React.memo(
               <IconTableColumn size={18} />
             </ActionIcon>
           </Tooltip>
+
+          <div className={classes.divider} />
+
+          <TableAlignVariant editor={editor} />
 
           <div className={classes.divider} />
 
