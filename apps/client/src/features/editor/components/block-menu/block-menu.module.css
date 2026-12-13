@@ -1,4 +1,4 @@
-/* The block menu: what a right click on a block opens, as in Feishu Docs. */
+/* The block menu: what the grip of a block opens, as in Feishu Docs. */
 
 .root {
   position: relative;
@@ -8,28 +8,34 @@
   user-select: none;
 }
 
+/* 232px wide, a hairline frame, 8px of padding; rows are 32px high. */
 .panel,
 .submenu {
-  position: absolute;
-  top: 0;
-  left: 0;
+  box-sizing: border-box;
   width: 232px;
-  padding: 6px;
+  padding: 8px;
   background: light-dark(#ffffff, #242528);
-  border: 1px solid light-dark(rgba(31, 35, 41, 0.12), rgba(255, 255, 255, 0.12));
-  border-radius: 8px;
-  box-shadow: 0 4px 16px 0 light-dark(rgba(31, 35, 41, 0.12), rgba(0, 0, 0, 0.5));
+  border: 1px solid light-dark(#dedfe2, #3a3b3e);
+  border-radius: 6px;
+  box-shadow: 0 4px 8px 0 light-dark(rgba(31, 35, 41, 0.1), rgba(0, 0, 0, 0.5));
 }
 
+/* The menu gives the popup its size, which is what the popup is placed by,
+   and the panels it opens are placed against it. */
+.panel {
+  position: relative;
+}
+
+/* A panel opens beside the row that opened it, level with the menu's first row. */
 .submenu,
 .submenuBare {
-  top: -6px;
-  left: calc(100% + 4px);
+  position: absolute;
+  left: calc(100% + 6px);
   z-index: 1;
 
   &[data-side="left"] {
     left: auto;
-    right: calc(100% + 4px);
+    right: calc(100% + 6px);
   }
 }
 
@@ -39,16 +45,11 @@
   overscroll-behavior: contain;
 }
 
-/* A panel that brings its own frame: the insert menu. */
-.submenuBare {
-  position: absolute;
-}
-
 /* One row: an icon, a name, and the arrow of a panel that opens beside it. */
 .item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 20px;
   width: 100%;
   height: 32px;
   padding: 0 8px;
@@ -63,6 +64,16 @@
 
   &[data-active] {
     background: light-dark(#f2f3f5, #2f3033);
+  }
+
+  /* The alignment the block has. */
+  &[data-checked] {
+    color: #4e6ceb;
+
+    .icon,
+    .check {
+      color: #4e6ceb;
+    }
   }
 
   &:disabled {
@@ -98,10 +109,183 @@
   }
 }
 
+.check {
+  flex: 0 0 auto;
+}
+
+/* A row that ends in a switch. */
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 16px;
+  background: light-dark(#d0d2d5, #4a4b4f);
+  border-radius: 8px;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(31, 35, 41, 0.25);
+  }
+
+  &[data-checked] {
+    background: #3370ff;
+
+    &::after {
+      left: 12px;
+    }
+  }
+}
+
+/* A line between two groups, from edge to edge: it runs out through the
+   menu's padding on both sides. */
 .separator {
   height: 1px;
-  margin: 5px 4px;
-  background: light-dark(#dee0e3, #3a3b3e);
+  margin: 4px -8px;
+  background: light-dark(#dedfe2, #3a3b3e);
+}
+
+/* The style grid: six columns of 36.5px, a 32px row with the 24px button
+   in its middle, 4px between the rows. It stands 5.5px inside the menu's
+   frame, which is 2.5px outside the rows' own inset. Under a line the grid
+   starts at the line's lower edge; 8px of its own and the line's 4px lie
+   under its last row. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 32px;
+  row-gap: 4px;
+  margin: -4px -2.5px 8px;
+}
+
+/* The grid at the top of the menu has no line above it to sit against. */
+.gridFirst {
+  composes: grid;
+  margin-top: 0;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  justify-self: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  color: light-dark(#1f2329, #dee0e3);
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &[data-active] {
+    background: light-dark(#f2f3f5, #2f3033);
+  }
+
+  /* The style the block has. */
+  &[data-selected] {
+    color: #4e6ceb;
+    background: #e2e8fc;
+  }
+
+  &:disabled {
+    color: light-dark(#c2c6ce, #5f6368);
+    cursor: default;
+    background: transparent;
+  }
+}
+
+.headingCell {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+
+  sub {
+    font-size: 10px;
+    line-height: 1;
+  }
+}
+
+/* The colour panel: font colours, background colours, and the way back. */
+.colorPanel {
+  padding: 6px 8px 8px;
+}
+
+.colorLabel {
+  margin-bottom: 8px;
+  color: light-dark(#8f959e, #8a8f98);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px 4px;
+
+  & + .colorLabel {
+    margin-top: 12px;
+  }
+}
+
+.textSwatch,
+.backgroundSwatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  background: light-dark(#ffffff, #242528);
+  border: 1px solid light-dark(#dee0e3, #3a3b3e);
+  border-radius: 4px;
+  cursor: pointer;
+
+  &[data-selected] {
+    border-color: #4e6ceb;
+    box-shadow: inset 0 0 0 1px #4e6ceb;
+  }
+}
+
+/* No background: a box with a line across it. */
+.backgroundSwatch[data-none] {
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    light-dark(#c2c6ce, #5f6368) calc(50% - 0.5px),
+    light-dark(#c2c6ce, #5f6368) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+
+.resetButton {
+  width: 100%;
+  height: 24px;
+  margin-top: 16px;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  background: light-dark(#ffffff, #242528);
+  border: 1px solid light-dark(#dee0e3, #3a3b3e);
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: light-dark(#f2f3f5, #2f3033);
+  }
 }
 
 /* The name of a section of a panel: 基础, 常用, 多维表格. */

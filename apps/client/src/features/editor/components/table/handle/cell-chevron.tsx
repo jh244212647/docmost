@@ -27,9 +27,13 @@ export const CellChevron = React.memo(function CellChevron({
   tablePos,
 }: CellChevronProps) {
   const { t } = useTranslation();
-  const cellDom = isEditorReady(editor)
-    ? (editor.view.nodeDOM(cellPos) as HTMLElement | null)
+  // `nodeDOM` is typed as `Node | null`: when `cellPos` goes stale (the
+  // cells are replaced under the chevron, as the table's own commands do),
+  // it can resolve to a Text node. Only an element can be the reference.
+  const lookupDom = isEditorReady(editor)
+    ? editor.view.nodeDOM(cellPos)
     : null;
+  const cellDom = lookupDom instanceof HTMLElement ? lookupDom : null;
 
   const { refs, floatingStyles, middlewareData } = useFloating({
     placement: "top-end",

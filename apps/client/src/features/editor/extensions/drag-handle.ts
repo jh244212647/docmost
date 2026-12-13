@@ -55,14 +55,15 @@ export interface GlobalDragHandleOptions {
   openPlusMenu?: (view: EditorView, pos: number) => void;
 
   /**
-   * Opens the block menu for the block at `pos`, at the pointer; a second
-   * call for the block the menu is already open for closes it. Without it
-   * the grip only drags, and a right click keeps the browser's own menu.
+   * Opens the block menu for the block at `pos`, at the pointer or beside
+   * the grip; a second call for the block the menu is already open for
+   * closes it. Without it the grip only drags, and a right click keeps the
+   * browser's own menu.
    */
   openBlockMenu?: (
     view: EditorView,
     pos: number,
-    coords: { x: number; y: number },
+    anchor: { x: number; y: number; grip?: { left: number; top: number; height: number } },
   ) => void;
 }
 function absoluteRect(node: Element) {
@@ -766,8 +767,13 @@ export function DragHandlePlugin(
         if (pos == null) return;
         e.preventDefault();
         e.stopPropagation();
+        // The menu stands to the left of the grip, level with its middle.
         const rect = dragHandleElement.getBoundingClientRect();
-        options.openBlockMenu(view, pos, { x: rect.right + 4, y: rect.top });
+        options.openBlockMenu(view, pos, {
+          x: rect.left,
+          y: rect.top,
+          grip: { left: rect.left, top: rect.top, height: rect.height },
+        });
       }
 
       function onDragHandleContextMenu(e: MouseEvent) {

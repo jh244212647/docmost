@@ -12,13 +12,36 @@ import { ReactRenderer } from "@tiptap/react";
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import BlockMenuList from "@/features/editor/components/block-menu/block-menu";
 
-/** The block the menu was opened for, and where the pointer was. */
+/** The grip a menu opened from: the menu stands to its left, level with its middle. */
+export interface BlockMenuGrip {
+  left: number;
+  top: number;
+  height: number;
+}
+
+/** Where a menu opens: at the pointer, or beside the grip. */
+export interface BlockMenuAnchor {
+  x: number;
+  y: number;
+  grip?: BlockMenuGrip;
+}
+
+/** The block the menu was opened for, and where it was opened. */
 interface BlockMenuState {
   pos: number;
-  coords: { x: number; y: number };
+  anchor: BlockMenuAnchor;
 }
 
 export const blockMenuKey = new PluginKey<BlockMenuState | null>("block-menu");
+
+/** Lists are acted on through their items, as their handles are. */
+const LIST_TYPES = new Set(["bulletList", "orderedList", "taskList"]);
+
+/** The position of the block a menu at `pos` is for: a list's first item. */
+function menuPos(view: EditorView, pos: number): number {
+  const node = view.state.doc.nodeAt(pos);
+  return node && LIST_TYPES.has(node.type.name) ? pos + 1 : pos;
+}
 
 /** The keys the menu answers while it is open; the editor leaves them alone. */
 const MENU_KEYS = new Set([
@@ -30,20 +53,21 @@ const MENU_KEYS = new Set([
   " ",
 ]);
 
-/** Opens the menu for the block at `pos`, at the pointer. */
+/** Opens the menu for the block at `pos`, at `anchor`. */
 export function openBlockMenu(
   view: EditorView,
   pos: number,
-  coords: { x: number; y: number },
+  anchor: BlockMenuAnchor,
 ): void {
   // A menu that is still open goes first, so that two never overlap.
   closeBlockMenu(view);
 
+  pos = menuPos(view, pos);
   if (!view.state.doc.nodeAt(pos)) return;
 
   const tr = view.state.tr
     .setSelection(NodeSelection.create(view.state.doc, pos))
-    .setMeta(blockMenuKey, { open: pos, coords });
+    .setMeta(blockMenuKey, { open: pos, anchor });
   view.dispatch(tr);
 }
 
@@ -54,11 +78,12 @@ export function openBlockMenu(
 export function toggleBlockMenu(
   view: EditorView,
   pos: number,
-  coords: { x: number; y: number },
+  anchor: BlockMenuAnchor,
 ): void {
+  pos = menuPos(view, pos);
   const open = blockMenuKey.getState(view.state);
   if (open && open.pos === pos) closeBlockMenu(view);
-  else openBlockMenu(view, pos, coords);
+  else openBlockMenu(view, pos, anchor);
 }
 
 export function closeBlockMenu(view: EditorView): void {
@@ -88,7 +113,7 @@ const BlockMenuPlugin = (editor: Editor) =>
       apply(tr, prev) {
         const meta = tr.getMeta(blockMenuKey);
         if (meta?.open !== undefined) {
-          return { pos: meta.open, coords: meta.coords };
+          return { pos: meta.open, anchor: meta.anchor };
         }
         if (meta?.close) return null;
         if (!prev) return null;
@@ -161,28 +186,53 @@ const BlockMenuPlugin = (editor: Editor) =>
         popup.className = "block-menu-popup";
         popup.style.position = "fixed";
         popup.style.zIndex = "250";
-        popup.style.top = `${state.coords.y}px`;
-        popup.style.left = `${state.coords.x}px`;
+        popup.style.top = `${state.anchor.y}px`;
+        popup.style.left = `${state.anchor.x}px`;
         document.body.appendChild(popup);
         popup.appendChild(component.element);
 
-        // The pointer is the anchor: a rectangle of no size where it was.
-        const pointer = {
-          getBoundingClientRect: () =>
-            new DOMRect(state.coords.x, state.coords.y, 0, 0),
-        };
+        // From the grip the menu stands to its left, level with its middle,
+        // and stays on that side: a narrow window only moves it in from the
+        // edge. From the pointer it opens below it, or above it when there
+        // is no room below.
+        const { grip } = state.anchor;
+        const reference = grip
+          ? {
+              getBoundingClientRect: () =>
+                new DOMRect(grip.left, grip.top, 0, grip.height),
+            }
+          : {
+              getBoundingClientRect: () =>
+                new DOMRect(state.anchor.x, state.anchor.y, 0, 0),
+            };
+        // The menu is drawn a moment after the popup is made, so the first
+        // placement is worked out on an empty box, which puts it in the
+        // wrong place. The popup stays hidden until a placement that was
+        // worked out on the menu's real size has been applied.
+        popup.style.visibility = "hidden";
+        let placements = 0;
         const place = () => {
           if (!popup) return;
-          computePosition(pointer, popup, {
-            placement: "bottom-start",
-            middleware: [offset(2), flip(), shift({ padding: 8 })],
+          const sized = popup.offsetWidth > 0 && popup.offsetHeight > 0;
+          const ticket = ++placements;
+          computePosition(reference, popup, {
+            placement: grip ? "left" : "bottom-start",
+            // The popup and its anchor are both in the window's coordinates.
+            strategy: "fixed",
+            middleware: [
+              offset(grip ? 6 : 2),
+              ...(grip ? [] : [flip()]),
+              shift({ padding: 8, crossAxis: true }),
+            ],
           }).then(({ x, y }) => {
-            if (!popup) return;
+            // A placement that a newer one has overtaken is dropped.
+            if (!popup || ticket !== placements) return;
             popup.style.left = `${x}px`;
             popup.style.top = `${y}px`;
+            if (sized) popup.style.visibility = "visible";
           });
         };
-        cleanup = autoUpdate(pointer, popup, place);
+        cleanup = autoUpdate(reference, popup, place);
       };
 
       const sync = () => {
