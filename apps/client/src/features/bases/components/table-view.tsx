@@ -28,7 +28,11 @@ import type {
   BaseRow,
   BaseView,
 } from "@/features/bases/types";
-import { getChoices, nextChoiceColor } from "@/features/bases/utils/colors";
+import {
+  getChoiceSolid,
+  getChoices,
+  nextChoiceColor,
+} from "@/features/bases/utils/colors";
 import {
   getFieldWidth,
   getRowHeight,
@@ -43,6 +47,7 @@ import {
 } from "@/features/bases/utils/cells";
 import {
   canGroupBy,
+  cellColors,
   groupRows,
   type RowGroup,
 } from "@/features/bases/utils/view-engine";
@@ -81,6 +86,9 @@ import { ensurePortal } from "@/features/bases/utils/grid-portal";
 import classes from "@/features/bases/styles/base.module.css";
 
 const ADD_COLUMN_ID = "__add__";
+
+/** How tall the header row of a group is, whatever the records' rows are. */
+const GROUP_ROW_HEIGHT = 32;
 
 type MenuState =
   | { kind: "field"; propertyId: string; anchor: Anchor }
@@ -213,18 +221,25 @@ export default function TableView({
 
   const rowGrouping = useMemo<RowGroupingOptions | undefined>(() => {
     if (!groupProperty) return undefined;
-    const groupBg = dark ? "#191a1b" : "#fafafa";
+    // A group's header row is a row like any other: the cell's own
+    // background and the grid's lines. It keeps its height whatever the
+    // height of the records' rows is.
+    const groupBg = dark ? "#131416" : "#ffffff";
     return {
       groups: gridRows.flatMap((entry, index) =>
         entry.kind === "group" ? [{ headerIndex: index, isCollapsed: false }] : [],
       ),
-      height: rowHeight,
+      height: GROUP_ROW_HEIGHT,
       // A header is not a cell to select; a click on it folds the group.
       navigationBehavior: "block",
       selectionBehavior: "block-spanning",
-      themeOverride: { bgCell: groupBg, borderColor: groupBg },
+      themeOverride: {
+        bgCell: groupBg,
+        borderColor: theme.borderColor,
+        horizontalBorderColor: theme.horizontalBorderColor,
+      },
     };
-  }, [groupProperty, gridRows, rowHeight, dark]);
+  }, [groupProperty, gridRows, dark, theme]);
 
   const toggleGroup = useCallback(
     (key: string) => {
@@ -258,7 +273,9 @@ export default function TableView({
           {
             label: group.key === "" ? t("No value") : group.label,
             count: group.rows.length,
+            countLabel: t("{{count}} records", { count: group.rows.length }),
             color: group.color,
+            firstWidth: columnWidths[0],
             collapsed: collapsed.includes(group.key),
             dark,
             first: cell[0] === 0,
@@ -270,30 +287,37 @@ export default function TableView({
       const property = visible[cell[0]];
       if (!property) return EMPTY_TEXT_CELL;
 
-      const gridCell = toGridCell(
-        property,
-        cellValue(entry.row, property, ctx),
-        {
-          editable,
-          dark,
-          users: ctx.users,
-          relations: ctx.relations,
-          formula:
-            property.type === "formula"
-              ? formulaCell(entry.row, property, ctx)
-              : undefined,
-        },
-      );
-      if (hovered?.x !== cell[0] || hovered?.y !== cell[1]) return gridCell;
+      const value = cellValue(entry.row, property, ctx);
+      const gridCell = toGridCell(property, value, {
+        editable,
+        dark,
+        users: ctx.users,
+        relations: ctx.relations,
+        formula:
+          property.type === "formula"
+            ? formulaCell(entry.row, property, ctx)
+            : undefined,
+      });
+      // A colour rule paints the cell; the cell under the pointer is
+      // painted over it.
+      const colors = cellColors(view.config.colorRules, property, value);
+      const hoveredCell = hovered?.x === cell[0] && hovered?.y === cell[1];
+      if (!colors && !hoveredCell) return gridCell;
       return {
         ...gridCell,
-        themeOverride: { ...gridCell.themeOverride, bgCell: hoverBackground },
+        themeOverride: {
+          ...gridCell.themeOverride,
+          ...(colors?.bg ? { bgCell: getChoiceSolid(colors.bg, dark) } : {}),
+          ...(colors?.text ? { textDark: getChoiceSolid(colors.text, dark) } : {}),
+          ...(hoveredCell ? { bgCell: hoverBackground } : {}),
+        },
       };
     },
     [
       visible,
       gridRows,
-      columns.length,
+      columnWidths,
+      view.config.colorRules,
       collapsed,
       editable,
       dark,
@@ -751,7 +775,7 @@ export default function TableView({
           rowSelect="multi"
           freezeColumns={1}
           rowHeight={rowHeight}
-          headerHeight={32}
+          headerHeight={36}
           theme={theme}
           customRenderers={baseRenderers}
           provideEditor={provideEditor}

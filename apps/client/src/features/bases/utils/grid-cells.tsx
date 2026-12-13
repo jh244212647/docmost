@@ -32,7 +32,12 @@ import type {
   BaseUser,
   RelationInfo,
 } from "@/features/bases/types";
-import { getChoicePalette, getChoices } from "@/features/bases/utils/colors";
+import {
+  getChoicePalette,
+  getChoiceSolid,
+  getChoiceSolidText,
+  getChoices,
+} from "@/features/bases/utils/colors";
 import {
   formulaDisplay,
   userColor,
@@ -154,11 +159,15 @@ export interface GroupHeaderCellData {
   kind: "groupHeader";
   label: string;
   count: number;
+  /** The count as it is written, e.g. "5 条记录". */
+  countLabel?: string;
   color?: string;
   collapsed: boolean;
   dark: boolean;
   /** The first column: where the group's name is drawn. */
   first: boolean;
+  /** The width of the first column, where the count is aligned to the right. */
+  firstWidth?: number;
 }
 
 export type GroupHeaderCell = CustomCell<GroupHeaderCellData>;
@@ -518,16 +527,15 @@ export function parseTextValue(
 
 // ───────────────────────────── drawing ─────────────────────────────
 
-// The option pills: 20px high with a 6px radius, a 12px label with 8px of
-// padding on each side, the first row 6px below the cell's top edge and
-// further rows 26px apart.
-const PILL_HEIGHT = 20;
-const PILL_RADIUS = 6;
-const PILL_PAD_X = 8;
+// The option pills: 22px high capsules with a 13px label and 12px of padding
+// on each side, centred in a 32px row, further rows 28px apart.
+const PILL_HEIGHT = 22;
+const PILL_RADIUS = PILL_HEIGHT / 2;
+const PILL_PAD_X = 12;
 const PILL_GAP = 8;
-const PILL_TOP = 6;
+const PILL_TOP = 4;
 const PILL_LINE = PILL_HEIGHT + 6;
-const PILL_FONT_SIZE = 12;
+const PILL_FONT_SIZE = 13;
 
 function roundRect(
   ctx: CanvasRenderingContext2D,
@@ -662,14 +670,15 @@ function drawRelation(args: DrawArgs<RelationCell>, cell: RelationCell) {
     args,
     titles.map((label) => ({
       label,
-      bg: dark ? "rgb(39 40 42)" : "rgb(244 244 245)",
+      bg: dark ? "rgb(39 40 42)" : "rgb(241 243 245)",
       text: dark ? "rgb(212 212 216)" : "rgb(63 63 70)",
     })),
   );
 }
 
 // A person: a coloured circle with their initials, then their name.
-const AVATAR_SIZE = 18;
+const AVATAR_SIZE = 20;
+const PERSON_GAP = 6;
 
 function drawPeople(args: DrawArgs<PersonCell>, cell: PersonCell) {
   const { ctx, rect, theme } = args;
@@ -697,8 +706,9 @@ function drawPeople(args: DrawArgs<PersonCell>, cell: PersonCell) {
     const person = people[i];
     const label = userLabel(person) || "—";
     ctx.font = theme.baseFontFull;
+    const textWidth = Math.ceil(ctx.measureText(label).width);
     const width = Math.min(
-      AVATAR_SIZE + 6 + Math.ceil(ctx.measureText(label).width),
+      AVATAR_SIZE + PERSON_GAP + textWidth,
       maxRight - startX,
     );
     if (x !== startX && x + width > maxRight) {
@@ -717,9 +727,16 @@ function drawPeople(args: DrawArgs<PersonCell>, cell: PersonCell) {
       }
     }
     const centreY = y + PILL_HEIGHT / 2;
+
     ctx.fillStyle = userColor(person.id);
     ctx.beginPath();
-    ctx.arc(x + AVATAR_SIZE / 2, centreY, AVATAR_SIZE / 2, 0, Math.PI * 2);
+    ctx.arc(
+      x + AVATAR_SIZE / 2,
+      centreY,
+      AVATAR_SIZE / 2,
+      0,
+      Math.PI * 2,
+    );
     ctx.fill();
     ctx.fillStyle = "rgb(255 255 255)";
     ctx.font = `500 10px ${theme.fontFamily}`;
@@ -729,11 +746,11 @@ function drawPeople(args: DrawArgs<PersonCell>, cell: PersonCell) {
     ctx.font = theme.baseFontFull;
     ctx.fillStyle = theme.textDark;
     ctx.fillText(
-      fitText(ctx, label, width - AVATAR_SIZE - 6),
-      x + AVATAR_SIZE + 6,
+      fitText(ctx, label, width - AVATAR_SIZE - PERSON_GAP),
+      x + AVATAR_SIZE + PERSON_GAP,
       centreY + 1,
     );
-    x += width + PILL_GAP + 2;
+    x += width + PILL_GAP + 4;
   }
   ctx.restore();
 }
@@ -867,12 +884,13 @@ export const relationRenderer: CustomRenderer<RelationCell> = {
   draw: drawRelation,
 };
 
-// The header of a group of records: a chevron, the group's name and how
-// many records it holds. The cell spans the row, so the name has the width
-// of the table; only the first column draws it.
+// The header of a group of records: a chevron, the group's name on a capsule
+// of its colour and how many records it holds. The cell spans the row, so
+// the name has the width of the table; only the first column draws it.
 function drawGroupHeader(args: DrawArgs<GroupHeaderCell>, cell: GroupHeaderCell) {
   const { ctx, rect, theme } = args;
-  const { label, count, color, collapsed, dark, first } = cell.data;
+  const { label, count, countLabel, color, collapsed, dark, first, firstWidth } =
+    cell.data;
   if (!first) return;
 
   const middle = rect.y + rect.height / 2;
@@ -898,12 +916,11 @@ function drawGroupHeader(args: DrawArgs<GroupHeaderCell>, cell: GroupHeaderCell)
   ctx.font = `500 13px ${theme.fontFamily}`;
   let textX = x + 14;
   if (color) {
-    const palette = getChoicePalette(color, dark);
     const width = Math.ceil(ctx.measureText(label).width) + PILL_PAD_X * 2;
-    ctx.fillStyle = palette.bg;
+    ctx.fillStyle = getChoiceSolid(color, dark);
     roundRect(ctx, textX, middle - PILL_HEIGHT / 2, width, PILL_HEIGHT, PILL_RADIUS);
     ctx.fill();
-    ctx.fillStyle = palette.text;
+    ctx.fillStyle = getChoiceSolidText(color, dark);
     ctx.fillText(label, textX + PILL_PAD_X, middle + 0.5);
     textX += width + 8;
   } else {
@@ -911,9 +928,21 @@ function drawGroupHeader(args: DrawArgs<GroupHeaderCell>, cell: GroupHeaderCell)
     ctx.fillText(label, textX, middle + 0.5);
     textX += Math.ceil(ctx.measureText(label).width) + 8;
   }
+  // The count sits at the right edge of the first column. A column too narrow
+  // for that takes it after the name, as the bare number when even that does
+  // not fit.
   ctx.font = theme.baseFontFull;
   ctx.fillStyle = theme.textMedium;
-  ctx.fillText(String(count), textX, middle + 0.5);
+  const countText = countLabel ?? String(count);
+  const countWidth = Math.ceil(ctx.measureText(countText).width);
+  const edge = rect.x + firstWidth - 12 - countWidth;
+  if (firstWidth && edge >= textX + 8) {
+    ctx.fillText(countText, edge, middle + 0.5);
+  } else if (!firstWidth || textX + countWidth <= rect.x + firstWidth - 8) {
+    ctx.fillText(countText, textX, middle + 0.5);
+  } else {
+    ctx.fillText(String(count), textX, middle + 0.5);
+  }
   ctx.restore();
 }
 
@@ -1588,9 +1617,9 @@ const FONT_FAMILY =
   '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 
 /**
- * Grid colours for the light and the dark scheme: zinc greys, a black line
- * around the active cell, a light grey fill for selected cells, a blue
- * column resize handle and violet links.
+ * Grid colours for the light and the dark scheme: every cell outlined by a
+ * light line, a header in the text colour, a blue line around the active
+ * cell.
  */
 /**
  * The background of the cell under the pointer. The grid does not paint one
@@ -1604,10 +1633,10 @@ export function getGridTheme(dark: boolean): Partial<Theme> {
   const shared: Partial<Theme> = {
     fontFamily: FONT_FAMILY,
     baseFontStyle: "13px",
-    headerFontStyle: "500 13px",
+    headerFontStyle: "400 13px",
     markerFontStyle: "12px",
     editorFontSize: "13px",
-    cellHorizontalPadding: 8,
+    cellHorizontalPadding: 12,
     cellVerticalPadding: 6,
     headerIconSize: 16,
     roundingRadius: 6,
@@ -1629,7 +1658,7 @@ export function getGridTheme(dark: boolean): Partial<Theme> {
       borderColor: "#2a2b2d",
       horizontalBorderColor: "#2a2b2d",
       headerBottomBorderColor: "#2a2b2d",
-      resizeIndicatorColor: "#3b82f6",
+      resizeIndicatorColor: "#5c8dff",
       textDark: "#d7dbdf",
       textMedium: "#898c90",
       textLight: "#898c90",
@@ -1639,9 +1668,9 @@ export function getGridTheme(dark: boolean): Partial<Theme> {
       textHeader: "#d7dbdf",
       textGroupHeader: "#d7dbdf",
       textHeaderSelected: "#d7dbdf",
-      accentColor: "#d7dbdf",
-      accentLight: "#232425",
-      accentFg: "#131416",
+      accentColor: "#5c8dff",
+      accentLight: "#1e2a44",
+      accentFg: "#ffffff",
       linkColor: "#8b5cf6",
       bgSearchResult: "#1e3a5f",
     };
@@ -1650,29 +1679,29 @@ export function getGridTheme(dark: boolean): Partial<Theme> {
   return {
     ...shared,
     bgCell: "#ffffff",
-    bgCellMedium: "#f4f4f5",
-    bgHeader: "#fafafa",
-    bgHeaderHasFocus: "#f4f4f5",
-    bgHeaderHovered: "#f4f4f5",
-    bgBubble: "#f4f4f5",
+    bgCellMedium: "#f7f7f8",
+    bgHeader: "#ffffff",
+    bgHeaderHasFocus: "#f5f6f7",
+    bgHeaderHovered: "#f5f6f7",
+    bgBubble: "#f1f3f5",
     bgBubbleSelected: "#e4e4e7",
-    borderColor: "#e4e4e7",
-    horizontalBorderColor: "#e4e4e7",
-    headerBottomBorderColor: "#e4e4e7",
-    resizeIndicatorColor: "#3b82f6",
-    textDark: "#18181b",
-    textMedium: "#71717a",
-    textLight: "#71717a",
-    textBubble: "#18181b",
-    bgIconHeader: "#fafafa",
-    fgIconHeader: "#6b7280",
-    textHeader: "#18181b",
-    textGroupHeader: "#18181b",
-    textHeaderSelected: "#18181b",
-    accentColor: "#18181b",
-    accentLight: "#f0f0f0",
+    borderColor: "#dee0e3",
+    horizontalBorderColor: "#dee0e3",
+    headerBottomBorderColor: "#dee0e3",
+    resizeIndicatorColor: "#336df4",
+    textDark: "#1f2329",
+    textMedium: "#646a73",
+    textLight: "#8f959e",
+    textBubble: "#1f2329",
+    bgIconHeader: "#ffffff",
+    fgIconHeader: "#646a73",
+    textHeader: "#1f2329",
+    textGroupHeader: "#1f2329",
+    textHeaderSelected: "#1f2329",
+    accentColor: "#336df4",
+    accentLight: "#eef2ff",
     accentFg: "#ffffff",
-    linkColor: "#8b5cf6",
+    linkColor: "#336df4",
     bgSearchResult: "#dbeafe",
   };
 }

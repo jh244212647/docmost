@@ -40,6 +40,7 @@ export const BaseViewType = {
   Calendar: 'calendar',
   Gantt: 'gantt',
   Form: 'form',
+  Dashboard: 'dashboard',
 } as const;
 
 export type BaseViewType = (typeof BaseViewType)[keyof typeof BaseViewType];
@@ -375,6 +376,7 @@ export function defaultViewName(type: string, zh: boolean): string {
     calendar: ['日历视图', 'Calendar'],
     gantt: ['甘特视图', 'Gantt'],
     form: ['表单视图', 'Form'],
+    dashboard: ['仪表盘', 'Dashboard'],
   };
   const pair = names[type] ?? names[BaseViewType.Table];
   return zh ? pair[0] : pair[1];

@@ -4,6 +4,7 @@ import type {
   BaseRow,
   BaseViewConfig,
   FilterOperator,
+  ColorRule,
   FilterRule,
   SortRule,
   StatisticKind,
@@ -54,7 +55,7 @@ const asDay = (value: unknown): string => formatDate(value, false);
 const isDateType = (type: BasePropertyType) =>
   type === "date" || type === "createdTime" || type === "updatedTime";
 
-const isPersonType = (type: BasePropertyType) =>
+export const isPersonType = (type: BasePropertyType) =>
   type === "person" || type === "createdBy" || type === "updatedBy";
 
 /** How a value reads when it is sorted or grouped: names, not ids. */
@@ -243,6 +244,25 @@ export function matchesFilter(
     default:
       return true;
   }
+}
+
+/**
+ * The colours the first colour rule that matches a cell gives it: a rule
+ * paints the cells of its own field.
+ */
+export function cellColors(
+  rules: ColorRule[] | undefined,
+  property: BaseProperty,
+  value: unknown,
+): { bg?: string; text?: string } | undefined {
+  for (const rule of rules ?? []) {
+    if (rule.propertyId !== property.id) continue;
+    if (!rule.bg && !rule.text) continue;
+    if (matchesFilter(property, value, rule)) {
+      return { bg: rule.bg, text: rule.text };
+    }
+  }
+  return undefined;
 }
 
 export function applyFilters(

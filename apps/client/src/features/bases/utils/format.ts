@@ -9,7 +9,8 @@ import type {
 export const ROW_HEIGHTS: Record<RowHeight, number> = {
   short: 32,
   medium: 40,
-  tall: 64,
+  tall: 56,
+  extraTall: 88,
 };
 
 /** Every field starts at the same width, as the reference grid does. */

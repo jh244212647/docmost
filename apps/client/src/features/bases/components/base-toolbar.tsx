@@ -9,14 +9,16 @@ import {
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import {
+  IconAdjustmentsHorizontal,
+  IconArrowBackUp,
+  IconArrowForwardUp,
   IconCalendarEvent,
-  IconDots,
   IconForms,
+  IconLayoutDashboard,
   IconLayoutKanban,
   IconPhoto,
   IconPlus,
   IconSearch,
-  IconStack2,
   IconTable,
   IconTimeline,
   IconTrash,
@@ -27,21 +29,24 @@ import type {
   BaseProperty,
   BaseView,
   BaseViewType,
-  RowHeight,
 } from "@/features/bases/types";
 import { uniqueName } from "@/features/bases/utils/format";
 import type { BaseContext } from "@/features/bases/utils/cells";
 import {
+  ColorPanel,
   FieldsPanel,
   FilterPanel,
   GroupPanel,
+  RowHeightPanel,
   SortPanel,
-  StatsPanel,
+  StatsSettings,
 } from "@/features/bases/components/view-panels";
 import {
+  ToolbarButton,
   ToolbarIconButton,
 } from "@/features/bases/components/toolbar-button";
 import classes from "@/features/bases/styles/base.module.css";
+import viewClasses from "@/features/bases/styles/views.module.css";
 
 const VIEW_ICONS: Record<BaseViewType, TablerIcon> = {
   table: IconTable,
@@ -50,6 +55,7 @@ const VIEW_ICONS: Record<BaseViewType, TablerIcon> = {
   calendar: IconCalendarEvent,
   gantt: IconTimeline,
   form: IconForms,
+  dashboard: IconLayoutDashboard,
 };
 
 const VIEW_LABELS: Record<BaseViewType, string> = {
@@ -59,6 +65,7 @@ const VIEW_LABELS: Record<BaseViewType, string> = {
   calendar: "Calendar",
   gantt: "Gantt",
   form: "Form",
+  dashboard: "Dashboard",
 };
 
 /** The view types there is a view for. */
@@ -69,12 +76,7 @@ export const VIEW_TYPE_OPTIONS: Array<{ type: BaseViewType; label: string }> = [
   { type: "calendar", label: "Calendar" },
   { type: "gantt", label: "Gantt" },
   { type: "form", label: "Form" },
-];
-
-const ROW_HEIGHT_LABELS: Array<{ value: RowHeight; label: string }> = [
-  { value: "short", label: "Short" },
-  { value: "medium", label: "Medium" },
-  { value: "tall", label: "Tall" },
+  { type: "dashboard", label: "Dashboard" },
 ];
 
 interface BaseToolbarProps {
@@ -87,6 +89,14 @@ interface BaseToolbarProps {
   ctx: BaseContext;
   searchOpen: boolean;
   onToggleSearch: () => void;
+  /** Where the view being shown puts its own controls. */
+  slotRef: (element: HTMLDivElement | null) => void;
+  /** Where it puts the controls that go at the right end. */
+  rightSlotRef: (element: HTMLDivElement | null) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
 }
 
 export default function BaseToolbar({
@@ -99,6 +109,12 @@ export default function BaseToolbar({
   ctx,
   searchOpen,
   onToggleSearch,
+  slotRef,
+  rightSlotRef,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
 }: BaseToolbarProps) {
   const { t } = useTranslation();
   const [optionsOpen, setOptionsOpen] = useState(false);
@@ -106,6 +122,7 @@ export default function BaseToolbar({
   const [type, setType] = useState<BaseViewType>(activeView.type);
 
   const canDeleteView = views.length > 1;
+  const isTable = activeView.type === "table";
 
   const addView = async (viewType: BaseViewType) => {
     const label = VIEW_TYPE_OPTIONS.find((option) => option.type === viewType)?.label;
@@ -122,7 +139,7 @@ export default function BaseToolbar({
   const openOptions = () => {
     setName(activeView.name);
     setType(activeView.type);
-    setOptionsOpen(true);
+    setOptionsOpen((open) => !open);
   };
 
   const save = () => {
@@ -184,127 +201,177 @@ export default function BaseToolbar({
             </Menu>
           )}
         </div>
+      </div>
+
+      {activeView.type !== "dashboard" && (
+      <div className={classes.toolbar}>
+        {editable && (
+          <button
+            type="button"
+            className={classes.addRecordButton}
+            onClick={() => void mutations.addRow()}
+          >
+            <IconPlus size={16} stroke={1.75} />
+            {t("Add record")}
+          </button>
+        )}
+
+        <div className={classes.toolbarSlot} ref={slotRef} />
+
+        <FieldsPanel
+          view={activeView}
+          properties={properties}
+          mutations={mutations}
+          ctx={ctx}
+        />
 
         {editable && (
           <Popover
             opened={optionsOpen}
-            onDismiss={() => setOptionsOpen(false)}
-            position="bottom-end"
+            onChange={setOptionsOpen}
+            position="bottom-start"
             withinPortal
             shadow="md"
             radius="md"
+            width={320}
+            offset={4}
             transitionProps={{ duration: 0 }}
           >
             <Popover.Target>
-              <ToolbarIconButton
-                icon={IconDots}
-                aria-label={t("View options")}
+              <ToolbarButton
+                icon={IconAdjustmentsHorizontal}
+                label={t("View settings")}
+                aria-label={t("View settings")}
                 onClick={openOptions}
               />
             </Popover.Target>
             <Popover.Dropdown>
-              <TextInput
-                size="xs"
-                label={t("View name")}
-                value={name}
-                autoFocus
-                data-autofocus
-                mb="xs"
-                onChange={(event) => setName(event.currentTarget.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    save();
-                  }
-                }}
-              />
-              <Select
-                comboboxProps={{ withinPortal: false }}
-                size="xs"
-                label={t("View type")}
-                mb="xs"
-                allowDeselect={false}
-                data={VIEW_TYPE_OPTIONS.map((option) => ({
-                  value: option.type,
-                  label: t(option.label),
-                }))}
-                value={type}
-                onChange={(value) => value && setType(value as BaseViewType)}
-              />
-              <div className={classes.popoverActions}>
-                <Button size="xs" variant="subtle" color="gray" onClick={save}>
-                  {t("Save")}
-                </Button>
-                <Button
+              <div className={viewClasses.panel}>
+                <TextInput
                   size="xs"
-                  variant="subtle"
-                  color="red"
-                  leftSection={<IconTrash size={14} />}
-                  disabled={!canDeleteView}
-                  title={
-                    canDeleteView
-                      ? undefined
-                      : t("The last view cannot be deleted")
-                  }
-                  onClick={() => {
-                    setOptionsOpen(false);
-                    void mutations.removeView(activeView.id);
+                  label={t("View name")}
+                  value={name}
+                  onChange={(event) => setName(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      save();
+                    }
                   }}
-                >
-                  {t("Delete view")}
-                </Button>
+                />
+                <Select
+                  comboboxProps={{ withinPortal: false }}
+                  size="xs"
+                  label={t("View type")}
+                  allowDeselect={false}
+                  data={VIEW_TYPE_OPTIONS.map((option) => ({
+                    value: option.type,
+                    label: t(option.label),
+                  }))}
+                  value={type}
+                  onChange={(value) => value && setType(value as BaseViewType)}
+                />
+
+                {isTable && (
+                  <StatsSettings
+                    view={activeView}
+                    properties={properties}
+                    mutations={mutations}
+                    ctx={ctx}
+                  />
+                )}
+
+                <div className={viewClasses.panelActions}>
+                  <Button size="xs" variant="subtle" color="gray" onClick={save}>
+                    {t("Save")}
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="subtle"
+                    color="red"
+                    leftSection={<IconTrash size={14} />}
+                    disabled={!canDeleteView}
+                    title={
+                      canDeleteView
+                        ? undefined
+                        : t("The last view cannot be deleted")
+                    }
+                    onClick={() => {
+                      setOptionsOpen(false);
+                      void mutations.removeView(activeView.id);
+                    }}
+                  >
+                    {t("Delete view")}
+                  </Button>
+                </div>
               </div>
             </Popover.Dropdown>
           </Popover>
         )}
-      </div>
 
-      <div className={classes.toolbar}>
-        <FieldsPanel view={activeView} properties={properties} mutations={mutations} ctx={ctx} />
-        <FilterPanel view={activeView} properties={properties} mutations={mutations} ctx={ctx} />
-        <SortPanel view={activeView} properties={properties} mutations={mutations} ctx={ctx} />
-        {activeView.type === "table" && (
-          <GroupPanel view={activeView} properties={properties} mutations={mutations} ctx={ctx} />
+        <FilterPanel
+          view={activeView}
+          properties={properties}
+          mutations={mutations}
+          ctx={ctx}
+        />
+        {isTable && (
+          <GroupPanel
+            view={activeView}
+            properties={properties}
+            mutations={mutations}
+            ctx={ctx}
+          />
         )}
-        {activeView.type === "table" && (
-          <StatsPanel view={activeView} properties={properties} mutations={mutations} ctx={ctx} />
+        <SortPanel
+          view={activeView}
+          properties={properties}
+          mutations={mutations}
+          ctx={ctx}
+        />
+        {isTable && (
+          <RowHeightPanel
+            view={activeView}
+            properties={properties}
+            mutations={mutations}
+            ctx={ctx}
+          />
+        )}
+        {isTable && (
+          <ColorPanel
+            view={activeView}
+            properties={properties}
+            mutations={mutations}
+            ctx={ctx}
+          />
         )}
 
         <span className={classes.toolbarSpacer} />
 
-        {activeView.type === "table" && (
-          <Menu position="bottom-end" withinPortal shadow="md" radius="md">
-            <Menu.Target>
-              <Tooltip label={t("Row height")} withArrow>
-                <ToolbarIconButton
-                  icon={IconStack2}
-                  aria-label={t("Row height")}
-                />
-              </Tooltip>
-            </Menu.Target>
-            <Menu.Dropdown>
-              {ROW_HEIGHT_LABELS.map((option) => (
-                <Menu.Item
-                  key={option.value}
-                  onClick={() =>
-                    void mutations.patchView(activeView.id, {
-                      config: { ...activeView.config, rowHeight: option.value },
-                    })
-                  }
-                  rightSection={
-                    (activeView.config.rowHeight ?? "short") === option.value ? (
-                      <span aria-hidden>✓</span>
-                    ) : undefined
-                  }
-                >
-                  {t(option.label)}
-                </Menu.Item>
-              ))}
-            </Menu.Dropdown>
-          </Menu>
+        <div className={classes.toolbarSlot} ref={rightSlotRef} />
+
+        {isTable && editable && (
+          <>
+            <Tooltip label={t("Undo")} withArrow>
+              <ToolbarIconButton
+                icon={IconArrowBackUp}
+                aria-label={t("Undo")}
+                disabled={!canUndo}
+                onClick={onUndo}
+              />
+            </Tooltip>
+            <Tooltip label={t("Redo")} withArrow>
+              <ToolbarIconButton
+                icon={IconArrowForwardUp}
+                aria-label={t("Redo")}
+                disabled={!canRedo}
+                onClick={onRedo}
+              />
+            </Tooltip>
+          </>
         )}
 
-        {activeView.type === "table" && (
+        {isTable && (
           <Tooltip label={t("Search")} withArrow>
             <ToolbarIconButton
               icon={IconSearch}
@@ -314,18 +381,8 @@ export default function BaseToolbar({
             />
           </Tooltip>
         )}
-
-        {editable && (
-          <button
-            type="button"
-            className={classes.primaryButton}
-            onClick={() => void mutations.addRow()}
-          >
-            <IconPlus size={16} stroke={2} />
-            {t("Add record")}
-          </button>
-        )}
       </div>
+      )}
     </>
   );
 }

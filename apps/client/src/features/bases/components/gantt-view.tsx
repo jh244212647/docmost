@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   Checkbox,
-  SegmentedControl,
+  Menu,
+  Popover,
   Select,
   Text,
   Tooltip,
@@ -34,7 +35,13 @@ import {
   valueForDay,
 } from "@/features/bases/utils/date";
 import { uniqueName } from "@/features/bases/utils/format";
+import { IconRuler, IconSettings } from "@tabler/icons-react";
 import { recordTitle } from "@/features/bases/components/cell-display";
+import { ToolbarButton } from "@/features/bases/components/toolbar-button";
+import {
+  ViewToolbarRightSlot,
+  ViewToolbarSlot,
+} from "@/features/bases/components/toolbar-slot";
 import classes from "@/features/bases/styles/views.module.css";
 
 const ROW_HEIGHT = 38;
@@ -729,9 +736,7 @@ export default function GanttView({
       );
       if (choice) return getChoicePalette(choice.color, dark);
     }
-    return dark
-      ? { bg: "rgb(46 92 201)", text: "rgb(255 255 255)" }
-      : { bg: "rgb(51 109 244)", text: "rgb(255 255 255)" };
+    return getChoicePalette("blue", dark);
   };
 
   const weekends: Date[] = [];
@@ -754,106 +759,143 @@ export default function GanttView({
       className={classes.gantt}
       style={{ "--label-w": `${LABEL_WIDTH}px` } as React.CSSProperties}
     >
-      <div className={classes.viewHeader}>
-        <span className={classes.viewHeaderLabel}>{t("Start date")}</span>
-        <Select
-          size="xs"
-          w={150}
-          allowDeselect={false}
-          data={dateProperties.map((property) => ({
-            value: property.id,
-            label: property.name,
-          }))}
-          value={startField.id}
-          onChange={(value) => value && patchConfig({ startField: value })}
-        />
-        <span className={classes.viewHeaderLabel}>{t("End date")}</span>
-        <Select
-          size="xs"
-          w={150}
-          allowDeselect={false}
-          data={dateProperties.map((property) => ({
-            value: property.id,
-            label: property.name,
-          }))}
-          value={endField.id}
-          onChange={(value) => value && patchConfig({ endField: value })}
-        />
-        {selectProperties.length > 0 && (
-          <>
-            <span className={classes.viewHeaderLabel}>{t("Color by")}</span>
-            <Select
-              size="xs"
-              w={140}
-              data={[
-                { value: "", label: t("None") },
-                ...selectProperties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                })),
-              ]}
-              value={config.colorField ?? ""}
-              onChange={(value) =>
-                patchConfig({ colorField: value || undefined })
-              }
-            />
-          </>
-        )}
-        {(relationProperties.length > 0 || editable) && (
-          <>
-            <span className={classes.viewHeaderLabel}>{t("Predecessors")}</span>
-            {relationProperties.length > 0 ? (
+      <ViewToolbarSlot>
+        <Popover
+          position="bottom-start"
+          withinPortal
+          shadow="md"
+          radius="md"
+          width={300}
+          offset={4}
+        >
+          <Popover.Target>
+            <ToolbarButton icon={IconSettings} label={t("Gantt settings")} />
+          </Popover.Target>
+          <Popover.Dropdown>
+            <div className={classes.panel}>
               <Select
                 size="xs"
-                w={140}
-                data={[
+                label={t("Start date")}
+                comboboxProps={{ withinPortal: false }}
+                allowDeselect={false}
+                data={dateProperties.map((property) => ({
+                  value: property.id,
+                  label: property.name,
+                }))}
+                value={startField.id}
+                onChange={(value) => value && patchConfig({ startField: value })}
+              />
+              <Select
+                size="xs"
+                label={t("End date")}
+                comboboxProps={{ withinPortal: false }}
+                allowDeselect={false}
+                data={dateProperties.map((property) => ({
+                  value: property.id,
+                  label: property.name,
+                }))}
+                value={endField.id}
+                onChange={(value) => value && patchConfig({ endField: value })}
+              />
+              {selectProperties.length > 0 && (
+                <Select
+                  size="xs"
+                  label={t("Color by")}
+                  comboboxProps={{ withinPortal: false }}
+                  data={[
+                  { value: "", label: t("None") },
+                  ...selectProperties.map((property) => ({
+                    value: property.id,
+                    label: property.name,
+                  })),
+                ]}
+                  value={config.colorField ?? ""}
+                  onChange={(value) =>
+                    patchConfig({ colorField: value || undefined })
+                  }
+                />
+              )}
+              {(relationProperties.length > 0 || editable) && (
+                <>
+                  {relationProperties.length > 0 ? (
+                    <Select
+                      size="xs"
+                      label={t("Predecessors")}
+                      comboboxProps={{ withinPortal: false }}
+                      data={[
                   { value: "", label: t("None") },
                   ...relationProperties.map((property) => ({
                     value: property.id,
                     label: property.name,
                   })),
                 ]}
-                value={dependencyField?.id ?? ""}
-                onChange={(value) =>
-                  patchConfig({ dependencyField: value || undefined })
+                      value={dependencyField?.id ?? ""}
+                      onChange={(value) =>
+                        patchConfig({ dependencyField: value || undefined })
+                      }
+                    />
+                  ) : (
+                    <Button
+                      size="xs"
+                      variant="subtle"
+                      color="gray"
+                      onClick={() => void createDependencyField()}
+                    >
+                      {t("Create a dependency field")}
+                    </Button>
+                  )}
+                  {dependencyField && (
+                    <Checkbox
+                      size="xs"
+                      label={t("Move dependent records")}
+                      checked={config.autoSchedule !== false}
+                      onChange={(event) =>
+                        patchConfig({ autoSchedule: event.currentTarget.checked })
+                      }
+                    />
+                  )}
+                </>
+              )}
+            </div>
+          </Popover.Dropdown>
+        </Popover>
+
+        <Menu position="bottom-start" withinPortal shadow="md" radius="md">
+          <Menu.Target>
+            <ToolbarButton
+              icon={IconRuler}
+              label={t("Scale: {{scale}}", {
+                scale: t(
+                  SCALES.find((entry) => entry.value === scale)?.label ?? "Day",
+                ),
+              })}
+            />
+          </Menu.Target>
+          <Menu.Dropdown>
+            {SCALES.map((entry) => (
+              <Menu.Item
+                key={entry.value}
+                rightSection={
+                  entry.value === scale ? <span aria-hidden>✓</span> : undefined
                 }
-              />
-            ) : (
-              <Button
-                size="xs"
-                variant="subtle"
-                color="gray"
-                onClick={() => void createDependencyField()}
+                onClick={() => patchConfig({ scale: entry.value })}
               >
-                {t("Create a dependency field")}
-              </Button>
-            )}
-            {dependencyField && (
-              <Checkbox
-                size="xs"
-                label={t("Move dependent records")}
-                checked={config.autoSchedule !== false}
-                onChange={(event) =>
-                  patchConfig({ autoSchedule: event.currentTarget.checked })
-                }
-              />
-            )}
-          </>
-        )}
-        <span className={classes.viewHeaderSpacer} />
-        <SegmentedControl
-          size="xs"
-          data={SCALES.map((entry) => ({
-            value: entry.value,
-            label: t(entry.label),
-          }))}
-          value={scale}
-          onChange={(value) => patchConfig({ scale: value as GanttScale })}
-        />
-        <Button size="xs" variant="subtle" color="gray" onClick={scrollToToday}>
+                {t(entry.label)}
+              </Menu.Item>
+            ))}
+          </Menu.Dropdown>
+        </Menu>
+      </ViewToolbarSlot>
+
+      <ViewToolbarRightSlot>
+        <button
+          type="button"
+          className={classes.viewTextButton}
+          onClick={scrollToToday}
+        >
           {t("Today")}
-        </Button>
-      </div>
+        </button>
+      </ViewToolbarRightSlot>
 
       <div className={classes.ganttBody} ref={bodyRef}>
         <div className={classes.ganttLabels} style={{ width: LABEL_WIDTH }}>

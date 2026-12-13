@@ -22,7 +22,8 @@ export type BaseViewType =
   | "gallery"
   | "calendar"
   | "gantt"
-  | "form";
+  | "form"
+  | "dashboard";
 
 export interface BaseChoice {
   id: string;
@@ -69,7 +70,7 @@ export interface BaseRow {
   updatedAt: string;
 }
 
-export type RowHeight = "short" | "medium" | "tall";
+export type RowHeight = "short" | "medium" | "tall" | "extraTall";
 
 export interface FieldViewConfig {
   width?: number;
@@ -104,6 +105,14 @@ export interface FilterRule {
   propertyId: string;
   operator: FilterOperator;
   value?: unknown;
+}
+
+/** A rule that paints the cells of its field that match it. */
+export interface ColorRule extends FilterRule {
+  /** The colour behind the cell, as the name of a choice colour. */
+  bg?: string;
+  /** The colour of the cell's text, as the name of a choice colour. */
+  text?: string;
 }
 
 export interface SortRule {
@@ -178,12 +187,48 @@ export interface TableConfig {
   collapsed?: string[];
 }
 
+export type DashboardWidgetType =
+  | "stat"
+  | "countdown"
+  | "stackedBars"
+  | "heatmap"
+  | "sankey"
+  | "stackedColumns"
+  | "ranking"
+  | "funnel"
+  | "kanban";
+
+/** One card of a dashboard. */
+export interface DashboardWidget {
+  id: string;
+  type: DashboardWidgetType;
+  title: string;
+  /** The field the widget groups its records by. */
+  field?: string;
+  /** The field that splits each group. */
+  seriesField?: string;
+  /** For a stat: all the records, or those whose date has passed. */
+  mode?: "count" | "overdue";
+  /** How many of the grid's four columns the widget takes. */
+  span?: 1 | 2 | 4;
+}
+
+export type DashboardTheme = "peach" | "gray" | "blue" | "green" | "plain";
+
+export interface DashboardConfig {
+  widgets?: DashboardWidget[];
+  /** The fields the quick filters at the top filter by. */
+  filterFields?: string[];
+  theme?: DashboardTheme;
+}
+
 export interface BaseViewConfig {
   fields?: Record<string, FieldViewConfig>;
   rowHeight?: RowHeight;
   filters?: FilterRule[];
   filterConjunction?: "and" | "or";
   sorts?: SortRule[];
+  colorRules?: ColorRule[];
   statistics?: Record<string, StatisticKind>;
   kanban?: KanbanConfig;
   gantt?: GanttConfig;
@@ -191,6 +236,7 @@ export interface BaseViewConfig {
   calendar?: CalendarConfig;
   form?: FormConfig;
   table?: TableConfig;
+  dashboard?: DashboardConfig;
   [key: string]: unknown;
 }
 

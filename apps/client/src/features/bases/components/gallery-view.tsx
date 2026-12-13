@@ -21,12 +21,13 @@ import type {
 } from "@/features/bases/types";
 import { cellValue, type BaseContext } from "@/features/bases/utils/cells";
 import { FIELD_TYPE_ICONS } from "@/features/bases/utils/field-icons";
-import { isEmptyValue } from "@/features/bases/utils/view-engine";
+import { isEmptyValue, isPersonType } from "@/features/bases/utils/view-engine";
 import {
   CellValue,
   recordTitle,
 } from "@/features/bases/components/cell-display";
 import { ToolbarButton } from "@/features/bases/components/toolbar-button";
+import { ViewToolbarSlot } from "@/features/bases/components/toolbar-slot";
 import classes from "@/features/bases/styles/views.module.css";
 
 const SIZES: Array<{ value: GallerySize; label: string }> = [
@@ -89,11 +90,11 @@ export default function GalleryView({
 
   return (
     <div className={classes.gallery}>
-      <div className={classes.viewHeader}>
+      <ViewToolbarSlot>
         {candidates.length > 0 && (
           <Menu position="bottom-start" withinPortal shadow="md" radius="md">
             <Menu.Target>
-              <ToolbarButton icon={IconSettings} label={t("Customize cards")} />
+              <ToolbarButton icon={IconSettings} label={t("Card settings")} />
             </Menu.Target>
             <Menu.Dropdown mah={320} style={{ overflowY: "auto" }}>
               <Menu.Label>{t("Card fields")}</Menu.Label>
@@ -134,7 +135,7 @@ export default function GalleryView({
             ))}
           </Menu.Dropdown>
         </Menu>
-      </div>
+      </ViewToolbarSlot>
 
       {!rows.length ? (
         <div className={classes.emptyState}>
@@ -151,24 +152,34 @@ export default function GalleryView({
               className={classes.galleryCard}
               onClick={() => onOpenRecord(row.id)}
             >
-              <div className={classes.galleryCardTitle}>
-                {recordTitle(row, primary, t("Untitled"), ctx)}
+              <div
+                className={classes.galleryCardTitle}
+                data-untitled={!recordTitle(row, primary, "", ctx) || undefined}
+              >
+                {recordTitle(row, primary, t("Untitled record"), ctx)}
               </div>
               {cardFields.map((property) => {
                 if (isEmptyValue(cellValue(row, property, ctx))) return null;
                 const Icon = FIELD_TYPE_ICONS[property.type];
                 return (
-                  <div className={classes.galleryCardField} key={property.id}>
+                  <div
+                    className={classes.galleryCardField}
+                    data-person={isPersonType(property.type) || undefined}
+                    data-long={property.type === "longText" || undefined}
+                    key={property.id}
+                  >
                     <div className={classes.galleryCardFieldLabel}>
                       <Icon size={16} stroke={1.75} />
-                      <span>{property.name}</span>
+                      <span>{t("Field label", { field: property.name })}</span>
                     </div>
-                    <CellValue
-                      property={property}
-                      row={row}
-                      dark={dark}
-                      ctx={ctx}
-                    />
+                    <div className={classes.galleryCardFieldValue}>
+                      <CellValue
+                        property={property}
+                        row={row}
+                        dark={dark}
+                        ctx={ctx}
+                      />
+                    </div>
                   </div>
                 );
               })}

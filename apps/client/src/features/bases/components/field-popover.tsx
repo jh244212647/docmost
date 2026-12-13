@@ -47,7 +47,7 @@ import {
   CHOICE_FAMILIES,
   CHOICE_SHADES,
   choiceColor,
-  getChoicePalette,
+  getChoiceSolid,
   getChoices,
   nextChoiceColor,
 } from "@/features/bases/utils/colors";
@@ -332,7 +332,7 @@ function ColorPicker({
           className={classes.choiceSwatch}
           title={t("Change color")}
           aria-label={t("Change color")}
-          style={{ backgroundColor: getChoicePalette(value, dark).bg }}
+          style={{ backgroundColor: getChoiceSolid(value, dark) }}
           onClick={() => setOpened((open) => !open)}
         />
       </Popover.Target>
@@ -348,7 +348,7 @@ function ColorPicker({
                     key={name}
                     className={classes.colorCell}
                     data-selected={name === value || undefined}
-                    style={{ backgroundColor: getChoicePalette(name, dark).bg }}
+                    style={{ backgroundColor: getChoiceSolid(name, dark) }}
                     aria-label={name}
                     onClick={() => {
                       onChange(name);

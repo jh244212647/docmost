@@ -12,20 +12,27 @@
 
 /* ── view tabs ── */
 
+/* The tabs sit on a grey strip as wide as they are; the active one is a
+   white tab with a blue icon. */
 .tabsRow {
   display: flex;
   align-items: center;
-  gap: 4px;
+  align-self: flex-start;
   flex: none;
+  gap: 2px;
+  max-width: 100%;
   min-height: 40px;
-  padding: 4px 0;
+  margin: 4px 0;
+  padding: 4px;
+  border-radius: 8px;
+  background: light-dark(#f5f6f7, #1b1c1e);
 }
 
 .viewTabs {
   display: flex;
   align-items: center;
+  flex: 0 1 auto;
   gap: 2px;
-  flex: 1;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -36,30 +43,49 @@
 }
 
 .viewTab {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
   flex: none;
-  height: 28px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 12px;
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: light-dark(#71717a, #898c90);
-  font-size: 13px;
+  color: light-dark(#646a73, #898c90);
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .viewTab:hover {
-  background: light-dark(#f4f4f5, #232425);
-  color: light-dark(#18181b, #d7dbdf);
+  background: light-dark(#ebedf0, #232425);
+  color: light-dark(#1f2329, #d7dbdf);
+}
+
+/* A thin line in the gap before a tab that is not the first or the active
+   one. */
+.viewTab:not(:first-child):not([data-active])::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: -2px;
+  width: 1px;
+  background: light-dark(#dee0e3, #2a2b2d);
 }
 
 .viewTab[data-active] {
-  background: light-dark(#f4f4f5, #232425);
-  color: light-dark(#18181b, #d7dbdf);
-  font-weight: 500;
+  background: light-dark(#ffffff, #2a2b2d);
+  color: light-dark(#1f2329, #d7dbdf);
+  box-shadow:
+    0 0 0 1px light-dark(rgba(31, 35, 41, 0.04), rgba(0, 0, 0, 0.2)),
+    0 1px 2px light-dark(rgba(31, 35, 41, 0.08), rgba(0, 0, 0, 0.3));
+}
+
+.viewTab[data-active] svg {
+  color: light-dark(#336df4, #5c8dff);
 }
 
 .addViewButton {
@@ -67,19 +93,20 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 28px;
-  height: 28px;
-  margin-left: 4px;
+  width: 32px;
+  height: 32px;
+  margin-left: 2px;
   padding: 0;
-  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border: 0;
   border-radius: 6px;
   background: transparent;
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#646a73, #898c90);
   cursor: pointer;
 }
 
 .addViewButton:hover {
-  background: light-dark(#fafafa, #191a1b);
+  background: light-dark(#ebedf0, #232425);
+  color: light-dark(#1f2329, #d7dbdf);
 }
 
 /* ── toolbar ── */
@@ -90,38 +117,57 @@
   gap: 4px;
   flex: none;
   min-height: 44px;
-  padding: 0 4px;
-  border-top: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  padding: 0 8px;
 }
 
 .toolbarSpacer {
   flex: 1;
 }
 
-.toolbarButton {
+/* Where the view being shown puts its own controls. */
+.toolbarSlot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.toolbarSlot:empty {
+  display: none;
+}
+
+.toolbarButton,
+.addRecordButton {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex: none;
-  height: 28px;
+  height: 32px;
   padding: 0 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#646a73, #a6a7a9);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.toolbarButton:hover {
-  background: light-dark(#f4f4f5, #232425);
+.toolbarButton:hover,
+.addRecordButton:hover {
+  background: light-dark(#f5f6f7, #232425);
 }
 
-.toolbarButtonActive {
-  background: light-dark(#f4f4f5, #232425);
+.addRecordButton {
+  color: light-dark(#1f2329, #d7dbdf);
+}
+
+/* A tool that is in use is filled, its text stays as it is. */
+.toolbarButtonActive,
+.toolbarButtonActive:hover {
+  background: light-dark(#ffecdd, #3a2a1c);
 }
 
 .toolbarButtonLabel {
@@ -129,72 +175,31 @@
   text-overflow: ellipsis;
 }
 
-/* The features that are on show which of them is in use by their colour. */
-.toolbarTone_violet {
-  background: light-dark(#ede9fe, #241a31);
-}
-
-.toolbarTone_violet:hover {
-  background: light-dark(#ddd6fe, #322245);
-}
-
-.toolbarTone_orange {
-  background: light-dark(#ffedd5, #2f2518);
-}
-
-.toolbarTone_orange:hover {
-  background: light-dark(#fed7aa, #392c1b);
-}
-
-.toolbarTone_emerald {
-  background: light-dark(#d1fae5, #0c3026);
-}
-
-.toolbarTone_emerald:hover {
-  background: light-dark(#a7f3d0, #0d3a2d);
-}
-
 .toolbarIconButton {
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#646a73, #a6a7a9);
   cursor: pointer;
 }
 
 .toolbarIconButton:hover,
 .toolbarIconButton[data-active] {
-  background: light-dark(#f4f4f5, #232425);
+  background: light-dark(#f5f6f7, #232425);
 }
 
-.primaryButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  height: 28px;
-  margin-left: 4px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: light-dark(#18181b, #d7dbdf);
-  color: light-dark(#ffffff, #131416);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.primaryButton:hover {
-  background: light-dark(#27272a, #c4c8cd);
+.toolbarIconButton:disabled,
+.toolbarIconButton:disabled:hover {
+  background: transparent;
+  color: light-dark(#bbbfc4, #4a4d52);
+  cursor: default;
 }
 
 /* ── grid ── */

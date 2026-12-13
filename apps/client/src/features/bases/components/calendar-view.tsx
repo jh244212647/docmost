@@ -1,7 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import { Button, Select, Text } from "@mantine/core";
+import { Button, Menu, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import {
+  IconCalendarEvent,
+  IconChevronLeft,
+  IconChevronRight,
+} from "@tabler/icons-react";
 import type { BaseMutations } from "@/features/bases/queries/base-query";
 import type {
   BaseProperty,
@@ -27,6 +31,14 @@ import {
 import { uniqueName } from "@/features/bases/utils/format";
 import { ROW_DRAG_TYPE } from "@/features/bases/utils/embed-events";
 import { recordTitle } from "@/features/bases/components/cell-display";
+import {
+  ToolbarButton,
+  ToolbarIconButton,
+} from "@/features/bases/components/toolbar-button";
+import {
+  ViewToolbarRightSlot,
+  ViewToolbarSlot,
+} from "@/features/bases/components/toolbar-slot";
 import classes from "@/features/bases/styles/views.module.css";
 
 interface CalendarEvent {
@@ -189,75 +201,85 @@ export default function CalendarView({
 
   return (
     <div className={classes.calendar}>
-      <div className={classes.viewHeader}>
-        <Button
-          size="xs"
-          variant="subtle"
-          color="gray"
+      <ViewToolbarSlot>
+        <Menu position="bottom-start" withinPortal shadow="md" radius="md">
+          <Menu.Target>
+            <ToolbarButton
+              icon={IconCalendarEvent}
+              label={t("Date field: {{field}}", { field: dateField.name })}
+            />
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Label>{t("Date")}</Menu.Label>
+            {dateProperties.map((property) => (
+              <Menu.Item
+                key={property.id}
+                rightSection={
+                  property.id === dateField.id ? (
+                    <span aria-hidden>✓</span>
+                  ) : undefined
+                }
+                onClick={() => patchConfig({ dateField: property.id })}
+              >
+                {property.name}
+              </Menu.Item>
+            ))}
+            {dateProperties.length > 1 && (
+              <>
+                <Menu.Divider />
+                <Menu.Label>{t("End date")}</Menu.Label>
+                <Menu.Item
+                  rightSection={!endField ? <span aria-hidden>✓</span> : undefined}
+                  onClick={() => patchConfig({ endField: undefined })}
+                >
+                  {t("None")}
+                </Menu.Item>
+                {dateProperties
+                  .filter((property) => property.id !== dateField.id)
+                  .map((property) => (
+                    <Menu.Item
+                      key={property.id}
+                      rightSection={
+                        property.id === endField?.id ? (
+                          <span aria-hidden>✓</span>
+                        ) : undefined
+                      }
+                      onClick={() => patchConfig({ endField: property.id })}
+                    >
+                      {property.name}
+                    </Menu.Item>
+                  ))}
+              </>
+            )}
+          </Menu.Dropdown>
+        </Menu>
+      </ViewToolbarSlot>
+
+      <ViewToolbarRightSlot>
+        <ToolbarIconButton
+          icon={IconChevronLeft}
           aria-label={t("Previous month")}
           onClick={() => setCursor(addMonths(month, -1))}
-        >
-          <IconChevronLeft size={16} />
-        </Button>
+        />
         <Text className={classes.calendarTitle}>
           {month.toLocaleDateString(language, {
             year: "numeric",
             month: "long",
           })}
         </Text>
-        <Button
-          size="xs"
-          variant="subtle"
-          color="gray"
+        <ToolbarIconButton
+          icon={IconChevronRight}
           aria-label={t("Next month")}
           onClick={() => setCursor(addMonths(month, 1))}
-        >
-          <IconChevronRight size={16} />
-        </Button>
-        <Button
-          size="xs"
-          variant="subtle"
-          color="gray"
+        />
+        <button
+          type="button"
+          className={classes.viewTextButton}
           onClick={() => setCursor(startOfMonth(today()))}
         >
           {t("Today")}
-        </Button>
-
-        <span className={classes.viewHeaderSpacer} />
-
-        <span className={classes.viewHeaderLabel}>{t("Date")}</span>
-        <Select
-          size="xs"
-          w={140}
-          allowDeselect={false}
-          data={dateProperties.map((property) => ({
-            value: property.id,
-            label: property.name,
-          }))}
-          value={dateField.id}
-          onChange={(value) => value && patchConfig({ dateField: value })}
-        />
-        {dateProperties.length > 1 && (
-          <>
-            <span className={classes.viewHeaderLabel}>{t("End date")}</span>
-            <Select
-              size="xs"
-              w={140}
-              data={[
-                { value: "", label: t("None") },
-                ...dateProperties
-                  .filter((property) => property.id !== dateField.id)
-                  .map((property) => ({
-                    value: property.id,
-                    label: property.name,
-                  })),
-              ]}
-              value={endField?.id ?? ""}
-              onChange={(value) => patchConfig({ endField: value || undefined })}
-            />
-          </>
-        )}
-      </div>
+        </button>
+      </ViewToolbarRightSlot>
 
       <div className={classes.calendarBody}>
         <div className={classes.calendarGrid}>

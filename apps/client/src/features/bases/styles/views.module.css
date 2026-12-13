@@ -37,6 +37,26 @@
   flex: 1;
 }
 
+.viewTextButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#646a73, #a6a7a9);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.viewTextButton:hover {
+  background: light-dark(#f5f6f7, #232425);
+}
+
 .emptyState {
   display: flex;
   flex: 1;
@@ -48,17 +68,18 @@
   padding: 24px;
 }
 
-/* An option of a select field, as it reads outside the grid. */
+/* An option of a select field, as it reads outside the grid: a capsule with
+   a light tint behind dark text of the same colour. */
 .pill {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  height: 20px;
-  padding: 0 8px;
+  height: 22px;
+  padding: 0 12px;
   overflow: hidden;
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 22px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -75,9 +96,8 @@
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  height: 20px;
   font-size: 13px;
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#1f2329, #d7dbdf);
 }
 
 .personAvatar {
@@ -85,8 +105,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background-color: light-dark(#d4d4d8, #52525b);
   color: #ffffff;
@@ -106,14 +126,14 @@
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  height: 20px;
-  padding: 0 8px;
+  height: 22px;
+  padding: 0 12px;
   overflow: hidden;
-  border-radius: 6px;
-  background: light-dark(#f4f4f5, #27282a);
+  border-radius: 999px;
+  background: light-dark(#f1f3f5, #27282a);
   color: light-dark(#3f3f46, #d4d4d8);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 22px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -170,79 +190,63 @@
   padding: 4px 0 8px;
 }
 
-/* A stack: 264px wide, a muted background, its header and cards on top. */
+/* A stack: 256px wide, washed in the colour of its option. */
 .kanbanColumn {
   display: flex;
   flex-direction: column;
   flex: none;
-  width: 264px;
+  width: 256px;
   height: 100%;
   max-height: 100%;
-  margin-right: 16px;
+  margin-right: 8px;
   overflow: hidden;
-  border: 1px solid light-dark(#e4e4e7, rgba(255, 255, 255, 0.12));
   border-radius: 8px;
-  background: light-dark(#f8f9fb, #151618);
+  background: light-dark(#f7f8f8, #17181a);
 }
 
 .kanbanColumn[data-drop] {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #336df4;
   outline-offset: -2px;
 }
 
 .kanbanColumnHeader {
   display: flex;
   align-items: center;
-  gap: 8px;
   flex: none;
-  height: 48px;
-  padding: 0 16px;
-  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
-  background: light-dark(#ffffff, #191a1b);
+  height: 36px;
+  padding: 0 12px;
 }
 
-.kanbanColumnName {
-  display: flex;
+.kanbanColumnHeader[data-center] {
+  justify-content: center;
+}
+
+/* The option's own colour, as a capsule. */
+.kanbanColumnPill {
+  display: inline-flex;
   align-items: center;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+  flex: none;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
 }
 
-.kanbanNoOption {
+.kanbanColumnLabel {
   overflow: hidden;
   font-size: 14px;
-  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: light-dark(#71717a, #898c90);
-}
-
-.kanbanPlainLabel {
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#1f2329, #d7dbdf);
 }
 
 .kanbanCount {
   flex: none;
-  min-width: 24px;
-  height: 20px;
-  padding: 0 8px;
-  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 18px;
-  text-align: center;
-  color: light-dark(#71717a, #898c90);
-}
-
-.kanbanChevron {
-  flex: none;
-  color: light-dark(#71717a, #898c90);
+  margin-left: 12px;
+  font-size: 14px;
+  color: light-dark(#8f959e, #898c90);
 }
 
 .kanbanCards {
@@ -251,79 +255,130 @@
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
-  padding-top: 12px;
+  padding-bottom: 4px;
 }
 
 .kanbanCardWrap {
   flex: none;
-  padding: 0 12px 8px;
+  padding: 0 8px 8px;
 }
 
 .kanbanCard {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
-  border-radius: 6px;
+  padding: 16px 12px;
+  border-radius: 8px;
   background: light-dark(#ffffff, #202123);
+  box-shadow: 0 0 0 1px light-dark(rgba(31, 35, 41, 0.04), rgba(255, 255, 255, 0.06));
   cursor: grab;
 }
 
 .kanbanCard:hover {
-  border-color: light-dark(rgba(24, 24, 27, 0.15), rgba(255, 255, 255, 0.2));
+  box-shadow:
+    0 0 0 1px light-dark(rgba(31, 35, 41, 0.12), rgba(255, 255, 255, 0.16)),
+    0 2px 6px light-dark(rgba(31, 35, 41, 0.06), rgba(0, 0, 0, 0.3));
 }
 
 .kanbanCard[data-dragging] {
   opacity: 0.5;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .kanbanCardTitle {
+  margin-bottom: 8px;
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#1f2329, #d7dbdf);
   overflow-wrap: anywhere;
 }
 
-/* A field on a card: its icon and name above its value. */
+/* A field on a card: its icon and name, then its value on the same line. */
 .kanbanCardField {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 4px;
   min-width: 0;
+  min-height: 36px;
+  font-size: 14px;
+  color: light-dark(#1f2329, #d7dbdf);
 }
 
 .kanbanCardFieldLabel {
   display: flex;
   align-items: center;
+  flex: none;
   gap: 4px;
   font-size: 12px;
-  color: light-dark(#71717a, #898c90);
+  color: light-dark(#1f2329, #d7dbdf);
+}
+
+.kanbanCardFieldLabel svg {
+  flex: none;
+  color: light-dark(#646a73, #898c90);
+}
+
+.kanbanCardFieldValue {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* A record without a title is named in grey. */
+.kanbanCardTitle[data-untitled],
+.galleryCardTitle[data-untitled] {
+  color: light-dark(#8f959e, #6b6f76);
+}
+
+/* A person is named by their name alone on a card. */
+.kanbanCard .personAvatar {
+  display: none;
+}
+
+/* A person takes the second half of the card. */
+.kanbanCardField[data-person] .kanbanCardFieldLabel {
+  width: calc(50% - 10px);
+}
+
+/* A long text starts on its own line under the name, at most three lines. */
+.kanbanCardField[data-long] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.kanbanCardField[data-long] .kanbanCardFieldValue {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-height: 22px;
 }
 
 .kanbanFooter {
   flex: none;
-  padding: 8px 12px;
+  padding: 0 8px 8px;
 }
 
 .kanbanAdd {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 4px;
   width: 100%;
   height: 32px;
-  padding: 0;
-  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  padding: 0 8px;
+  border: 0;
   border-radius: 6px;
   background: transparent;
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#646a73, #898c90);
+  font: inherit;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .kanbanAdd:hover {
-  background: light-dark(#f4f4f5, #232425);
+  background: light-dark(rgba(31, 35, 41, 0.06), rgba(255, 255, 255, 0.08));
 }
 
 .kanbanAddInput {
@@ -331,12 +386,12 @@
   width: 100%;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid light-dark(#a1a1aa, #52525b);
+  border: 1px solid light-dark(#336df4, #5c8dff);
   border-radius: 6px;
   background: light-dark(#ffffff, #202123);
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   outline: none;
 }
 
@@ -363,7 +418,7 @@
   left: 0;
   z-index: 3;
   flex: none;
-  border-right: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-right: 1px solid light-dark(#dee0e3, #2a2b2d);
   background: light-dark(#ffffff, #131416);
 }
 
@@ -371,7 +426,7 @@
   position: sticky;
   top: 0;
   z-index: 4;
-  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-bottom: 1px solid light-dark(#dee0e3, #2a2b2d);
   background: light-dark(#fafafa, #191a1b);
 }
 
@@ -382,7 +437,7 @@
   width: 100%;
   padding: 0 12px;
   border: 0;
-  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-bottom: 1px solid light-dark(#dee0e3, #2a2b2d);
   background: transparent;
   color: light-dark(#18181b, #d7dbdf);
   font: inherit;
@@ -426,7 +481,7 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-bottom: 1px solid light-dark(#dee0e3, #2a2b2d);
   background: light-dark(#fafafa, #191a1b);
 }
 
@@ -444,7 +499,7 @@
   gap: 3px;
   box-sizing: border-box;
   overflow: hidden;
-  border-right: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-right: 1px solid light-dark(#dee0e3, #2a2b2d);
   font-size: 12px;
   white-space: nowrap;
   color: light-dark(#71717a, #898c90);
@@ -454,7 +509,7 @@
 .ganttHeaderRow:first-child .ganttHeaderCell {
   justify-content: flex-start;
   overflow: visible;
-  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-bottom: 1px solid light-dark(#dee0e3, #2a2b2d);
   font-weight: 500;
   color: light-dark(#18181b, #d7dbdf);
 }
@@ -675,6 +730,156 @@
   gap: 4px;
 }
 
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: light-dark(#1f2329, #d7dbdf);
+}
+
+.panelTitle svg {
+  color: light-dark(#8f959e, #6b6f76);
+}
+
+.panelLabel {
+  font-size: 12px;
+  color: light-dark(#646a73, #a6a7a9);
+}
+
+/* "+ 添加条件": a plain button at the left edge of a panel. */
+.panelAdd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  height: 28px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#646a73, #a6a7a9);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.panelAdd:hover {
+  background: light-dark(#f5f6f7, #232425);
+}
+
+/* One choice of a list in a panel; the chosen one is blue. */
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#1f2329, #d7dbdf);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionRow:hover {
+  background: light-dark(#f5f6f7, #232425);
+}
+
+.optionRow svg {
+  color: light-dark(#646a73, #a6a7a9);
+}
+
+.optionRow[data-selected],
+.optionRow[data-selected] svg {
+  color: light-dark(#336df4, #5c8dff);
+}
+
+.panelSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid light-dark(#dee0e3, #2a2b2d);
+}
+
+.statKind {
+  flex: 1;
+  font-size: 12px;
+  color: light-dark(#646a73, #a6a7a9);
+}
+
+/* A colour rule: its condition, then the colours it gives. */
+.colorRule {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.colorLabel {
+  font-size: 12px;
+  color: light-dark(#646a73, #a6a7a9);
+}
+
+.colorSample {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.swatchButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid light-dark(#dee0e3, #2a2b2d);
+  border-radius: 4px;
+  background: light-dark(#ffffff, #1f2022);
+  color: light-dark(#8f959e, #6b6f76);
+  cursor: pointer;
+}
+
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(11, 16px);
+  gap: 6px;
+  padding: 4px;
+}
+
+.swatch,
+.swatchNone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.swatchNone {
+  border: 1px solid light-dark(#dee0e3, #2a2b2d);
+  background: transparent;
+  color: light-dark(#8f959e, #6b6f76);
+}
+
+.swatch[data-selected] {
+  box-shadow:
+    0 0 0 2px light-dark(#ffffff, #1f2022),
+    0 0 0 3.5px light-dark(#336df4, #5c8dff);
+}
+
 /* ── the bar under a view ── */
 
 .statsBar {
@@ -723,7 +928,7 @@
   align-content: start;
   gap: 12px;
   min-height: 0;
-  padding: 12px;
+  padding: 8px 8px 12px;
   overflow-y: auto;
 }
 
@@ -738,12 +943,12 @@
 .galleryCard {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  padding: 16px 12px;
+  border: 0;
   border-radius: 8px;
-  background: light-dark(#ffffff, #131416);
+  background: light-dark(#ffffff, #1f2022);
+  box-shadow: 0 0 0 1px light-dark(rgba(31, 35, 41, 0.04), rgba(0, 0, 0, 0.3));
   color: inherit;
   font: inherit;
   text-align: left;
@@ -751,31 +956,74 @@
 }
 
 .galleryCard:hover {
-  border-color: light-dark(#d4d4d8, #3b3c3f);
+  box-shadow: 0 0 0 1px light-dark(rgba(31, 35, 41, 0.12), rgba(255, 255, 255, 0.16));
 }
 
 .galleryCardTitle {
+  margin-bottom: 4px;
   overflow: hidden;
-  color: light-dark(#18181b, #d7dbdf);
-  font-size: 14px;
-  font-weight: 500;
+  color: light-dark(#1f2329, #d7dbdf);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .galleryCardField {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
+  min-height: 36px;
+  color: light-dark(#1f2329, #d7dbdf);
+  font-size: 14px;
 }
 
 .galleryCardFieldLabel {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 4px;
-  color: light-dark(#71717a, #898c90);
+  color: light-dark(#1f2329, #d7dbdf);
   font-size: 12px;
+}
+
+.galleryCardFieldLabel svg {
+  flex: none;
+  color: light-dark(#646a73, #898c90);
+}
+
+.galleryCardFieldValue {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* A person is named by their name alone on a card. */
+.galleryCard .personAvatar {
+  display: none;
+}
+
+.galleryCardField[data-person] .galleryCardFieldLabel {
+  width: calc(50% - 10px);
+}
+
+/* A long text starts on its own line under the name, at most three lines. */
+.galleryCardField[data-long] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.galleryCardField[data-long] .galleryCardFieldValue {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-height: 22px;
 }
 
 .galleryFooter {
@@ -786,21 +1034,20 @@
 .galleryAdd {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 32px;
-  padding: 0 12px;
-  border: 1px dashed light-dark(#d4d4d8, #3b3c3f);
-  border-radius: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: light-dark(#71717a, #898c90);
+  color: light-dark(#646a73, #a6a7a9);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .galleryAdd:hover {
-  border-color: light-dark(#a1a1aa, #52525b);
-  color: light-dark(#18181b, #d7dbdf);
+  background: light-dark(rgba(31, 35, 41, 0.06), rgba(255, 255, 255, 0.08));
 }
 
 /* ── calendar ── */
@@ -813,7 +1060,8 @@
 }
 
 .calendarTitle {
-  min-width: 120px;
+  min-width: 108px;
+  color: light-dark(#1f2329, #d7dbdf);
   font-size: 14px;
   font-weight: 500;
   text-align: center;
@@ -836,13 +1084,13 @@
   display: grid;
   flex: none;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-bottom: 1px solid light-dark(#dee0e3, #2a2b2d);
 }
 
 .calendarWeekday {
-  padding: 6px 8px;
-  color: light-dark(#71717a, #898c90);
-  font-size: 12px;
+  padding: 8px;
+  color: light-dark(#646a73, #a6a7a9);
+  font-size: 13px;
 }
 
 .calendarWeeks {
@@ -866,8 +1114,8 @@
   gap: 4px;
   min-width: 0;
   padding: 6px;
-  border-right: 1px solid light-dark(#e4e4e7, #2a2b2d);
-  border-bottom: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-right: 1px solid light-dark(#dee0e3, #2a2b2d);
+  border-bottom: 1px solid light-dark(#dee0e3, #2a2b2d);
 }
 
 .calendarDay[data-outside] {
@@ -879,13 +1127,13 @@
 }
 
 .calendarDayNumber {
-  color: light-dark(#71717a, #898c90);
-  font-size: 12px;
+  color: light-dark(#8f959e, #6b6f76);
+  font-size: 13px;
   pointer-events: none;
 }
 
 .calendarDay[data-today] .calendarDayNumber {
-  color: light-dark(#18181b, #d7dbdf);
+  color: light-dark(#336df4, #5c8dff);
   font-weight: 600;
 }
 
@@ -905,8 +1153,8 @@
   overflow: hidden;
   border: 0;
   border-radius: 4px;
-  background: light-dark(#f4f4f5, #27282a);
-  color: light-dark(#18181b, #d7dbdf);
+  background: light-dark(#e1eaff, #1e2f5c);
+  color: light-dark(#1456f0, #8fb0ff);
   font: inherit;
   font-size: 12px;
   line-height: 18px;
@@ -918,7 +1166,7 @@
 }
 
 .calendarEvent:hover {
-  background: light-dark(#e4e4e7, #323335);
+  background: light-dark(#d0dcff, #263a70);
 }
 
 /* A record that spans days: flat where it goes on, round where it ends. */
@@ -939,7 +1187,7 @@
   width: 200px;
   padding: 12px;
   overflow-y: auto;
-  border-left: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-left: 1px solid light-dark(#dee0e3, #2a2b2d);
 }
 
 /* ── form ── */
@@ -965,7 +1213,7 @@
   width: 280px;
   padding: 12px;
   overflow-y: auto;
-  border-left: 1px solid light-dark(#e4e4e7, #2a2b2d);
+  border-left: 1px solid light-dark(#dee0e3, #2a2b2d);
 }
 
 .form {

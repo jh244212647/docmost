@@ -1,0 +1,120 @@
+/* The block menu: what a right click on a block opens, as in Feishu Docs. */
+
+.root {
+  position: relative;
+  color: light-dark(#1f2329, #dee0e3);
+  font-size: 14px;
+  line-height: 20px;
+  user-select: none;
+}
+
+.panel,
+.submenu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 232px;
+  padding: 6px;
+  background: light-dark(#ffffff, #242528);
+  border: 1px solid light-dark(rgba(31, 35, 41, 0.12), rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  box-shadow: 0 4px 16px 0 light-dark(rgba(31, 35, 41, 0.12), rgba(0, 0, 0, 0.5));
+}
+
+.submenu,
+.submenuBare {
+  top: -6px;
+  left: calc(100% + 4px);
+  z-index: 1;
+
+  &[data-side="left"] {
+    left: auto;
+    right: calc(100% + 4px);
+  }
+}
+
+.submenu {
+  max-height: min(600px, calc(100vh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A panel that brings its own frame: the insert menu. */
+.submenuBare {
+  position: absolute;
+}
+
+/* One row: an icon, a name, and the arrow of a panel that opens beside it. */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &[data-active] {
+    background: light-dark(#f2f3f5, #2f3033);
+  }
+
+  &:disabled {
+    color: light-dark(#c2c6ce, #5f6368);
+    cursor: default;
+    background: transparent;
+  }
+}
+
+.label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: light-dark(#1f2329, #dee0e3);
+
+  .item:disabled & {
+    color: light-dark(#c2c6ce, #5f6368) !important;
+  }
+}
+
+.chevron {
+  flex: 0 0 auto;
+  color: light-dark(#8f959e, #8a8f98);
+
+  .item:disabled & {
+    color: light-dark(#c2c6ce, #5f6368);
+  }
+}
+
+.separator {
+  height: 1px;
+  margin: 5px 4px;
+  background: light-dark(#dee0e3, #3a3b3e);
+}
+
+/* The name of a section of a panel: 基础, 常用, 多维表格. */
+.sectionLabel {
+  padding: 6px 8px 4px;
+  color: light-dark(#8f959e, #8a8f98);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* The block the menu was opened for. */
+:global(.block-menu-selected) {
+  outline: 2px solid #3370ff;
+  outline-offset: 1px;
+  border-radius: 4px;
+}

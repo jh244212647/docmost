@@ -1,0 +1,752 @@
+/* The dashboard: a coloured page of white cards, each a widget. */
+
+.dashboard {
+  --page: light-dark(#ffeace, #2a2118);
+  --card: light-dark(#ffffff, #1f2022);
+  --chip: light-dark(#fafafa, #2a2b2d);
+  --text: light-dark(#1f2329, #d7dbdf);
+  --muted: light-dark(#646a73, #a6a7a9);
+  --faint: light-dark(#8f959e, #6b6f76);
+  --line: light-dark(#eceef0, #2f3033);
+  --tool: light-dark(#fff0dd, #3a2a1c);
+  --bar: light-dark(#fff0dd, #3a2a1c);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 16px 24px;
+  overflow-y: auto;
+  background: var(--page);
+  color: var(--text);
+}
+
+.dashboard[data-theme="gray"] {
+  --page: light-dark(#f2f3f5, #1b1c1e);
+  --tool: light-dark(#e8eaed, #2a2b2d);
+  --bar: light-dark(#eceef0, #2a2b2d);
+}
+
+.dashboard[data-theme="blue"] {
+  --page: light-dark(#e1eaff, #18233d);
+  --tool: light-dark(#f0f4ff, #24335a);
+  --bar: light-dark(#e8eeff, #24335a);
+}
+
+.dashboard[data-theme="green"] {
+  --page: light-dark(#dff5dc, #16261a);
+  --tool: light-dark(#f0fbee, #22382a);
+  --bar: light-dark(#eaf8e8, #22382a);
+}
+
+.dashboard[data-theme="plain"] {
+  --page: light-dark(#ffffff, #131416);
+  --tool: light-dark(#f2f3f5, #2a2b2d);
+  --bar: light-dark(#f2f3f5, #2a2b2d);
+}
+
+/* Presentation: the dashboard fills the window, with or without the
+   browser's full screen. */
+.dashboard[data-presenting] {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+}
+
+.dashboard:fullscreen {
+  padding: 24px 32px;
+}
+
+/* ── header ── */
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.header > svg {
+  flex: none;
+  color: var(--text);
+}
+
+.headerTitle {
+  margin-right: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.headerButton,
+.presentButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--tool);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.headerButton:hover,
+.presentButton:hover {
+  filter: brightness(0.97);
+}
+
+/* The filter panel's own button, as a header button. */
+.headerFilter {
+  display: flex;
+  flex: none;
+}
+
+.headerFilter button {
+  height: 32px;
+  background: var(--tool);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.headerFilter button:hover {
+  filter: brightness(0.97);
+}
+
+.headerSpacer {
+  flex: 1;
+}
+
+.presentButton {
+  border: 1px solid light-dark(#f0e3d0, #3a3b3e);
+  background: light-dark(#fff7eb, #2a2b2d);
+}
+
+.themeDot {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+}
+
+/* ── quick filters ── */
+
+.filterRow {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.quickFilter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.quickLabel {
+  flex: none;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.quickChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.quickChips::-webkit-scrollbar {
+  display: none;
+}
+
+.quickChip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.quickChip:hover {
+  background: light-dark(#f0f1f2, #34363a);
+}
+
+.quickChip[data-selected] {
+  background: light-dark(#e1eaff, #1e2f5c);
+  color: light-dark(#336df4, #8fb0ff);
+}
+
+.quickAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.quickSelect {
+  flex: 1;
+  min-width: 0;
+}
+
+.quickSelect input {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── the cards ── */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 180px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.card[data-span="2"] {
+  grid-column: span 2;
+}
+
+.card[data-span="4"] {
+  grid-column: 1 / -1;
+}
+
+.card[data-bare] {
+  min-height: 220px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-right: 56px;
+}
+
+.cardTitle {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardTools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.card:hover .cardTools,
+.card:focus-within .cardTools {
+  opacity: 1;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cardBody[data-board] {
+  height: 440px;
+}
+
+.cardBody[data-board] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card[data-span="2"] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── a number ── */
+
+.stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.statTitle {
+  font-size: 20px;
+}
+
+.statValue {
+  overflow: hidden;
+  font-size: 96px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+.statValue[data-tone="danger"] {
+  color: light-dark(#f54a45, #ff6b66);
+}
+
+/* ── a countdown ── */
+
+.countdown {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.countdownTitle {
+  font-size: 24px;
+}
+
+.countdownBoxes {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.countdownColon {
+  margin-top: 14px;
+  color: light-dark(#ff7d4d, #ff9a6b);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.countdownBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.countdownNumber {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: light-dark(#ff7d4d, #e0663a);
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownUnit {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── what the charts share ── */
+
+.chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ── stacked bars ── */
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.barLabel {
+  flex: none;
+  width: 84px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barTrack {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: var(--tick, 25%) 100%;
+}
+
+.bar {
+  display: flex;
+  min-width: 6px;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.barSegment {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  color: #1f2329;
+  font-size: 12px;
+}
+
+.barSegment span {
+  overflow: hidden;
+}
+
+.axis {
+  position: relative;
+  flex: 1;
+  height: 18px;
+}
+
+.axis span {
+  position: absolute;
+  color: var(--faint);
+  font-size: 12px;
+  transform: translateX(-50%);
+}
+
+/* ── heatmap ── */
+
+.heatmap {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+}
+
+.heatmapGrid {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.heatmapColumn {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heatmapRow {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.heatmapCell {
+  min-height: 56px;
+  border-radius: 4px;
+  background: light-dark(#f7f8f8, #26272a);
+}
+
+.heatmapLegend {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.heatmapScale {
+  flex: 1;
+  width: 8px;
+  min-height: 80px;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, #ff7d4d, #ffe9de);
+}
+
+/* ── sankey ── */
+
+.sankey,
+.funnel {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sankeyLabel,
+.funnelLabel {
+  fill: var(--text);
+  font-size: 13px;
+}
+
+.sankeyLabel {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* ── stacked columns ── */
+
+.columns {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 200px;
+}
+
+.columnsAxis {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 56px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.columnsPlot {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.columnArea {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 120px;
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(to top, var(--line) 1px, transparent 1px);
+  background-size: 100% var(--tick, 25%);
+}
+
+.columnBar {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 28px;
+  min-height: 4px;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+}
+
+.columnSegment {
+  flex-basis: 0;
+  min-height: 0;
+}
+
+.columnLabel {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  height: 56px;
+}
+
+.columnLabel span {
+  max-width: 100%;
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: rotate(-45deg);
+  transform-origin: center top;
+}
+
+/* ── ranking ── */
+
+.ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rankRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.rankBar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+  background: var(--bar);
+}
+
+.rankAvatar,
+.rankDot,
+.rankName,
+.rankCount {
+  position: relative;
+}
+
+.rankAvatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.rankDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: 0 7px;
+  border-radius: 50%;
+}
+
+.rankName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankCount {
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── funnel ── */
+
+.funnelLine {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.funnelCount {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.funnelRate {
+  fill: var(--faint);
+  font-size: 12px;
+}

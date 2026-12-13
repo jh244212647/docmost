@@ -2,16 +2,12 @@ import clsx from "clsx";
 import type { TablerIcon } from "@tabler/icons-react";
 import classes from "@/features/bases/styles/base.module.css";
 
-/** What a toolbar button shows while its feature is in use. */
-export type ToolbarTone = "plain" | "violet" | "orange" | "emerald";
-
 interface ToolbarButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
   icon: TablerIcon;
   label: string;
-  /** The feature is in use: the button is filled and its label says how much. */
+  /** The feature is in use: the button is filled. */
   active?: boolean;
-  tone?: ToolbarTone;
   onClick?: () => void;
   ref?: React.Ref<HTMLButtonElement>;
 }
@@ -21,7 +17,6 @@ export function ToolbarButton({
   icon: Icon,
   label,
   active = false,
-  tone = "plain",
   onClick,
   className,
   ref,
@@ -34,7 +29,6 @@ export function ToolbarButton({
       className={clsx(
         classes.toolbarButton,
         active && classes.toolbarButtonActive,
-        active && tone !== "plain" && classes[`toolbarTone_${tone}`],
         className,
       )}
       onClick={onClick}

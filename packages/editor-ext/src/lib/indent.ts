@@ -210,7 +210,10 @@ function updateIndent(
 
     if (!types.has(node.type.name)) return true;
 
-    const current = node.attrs.indent as number;
+    // A node that came back from a paste or an undo can be without the
+    // attribute; it counts as not indented.
+    const stored = node.attrs.indent as number;
+    const current = Number.isFinite(stored) ? stored : options.min;
     const next = clampIndent(current + delta, options.min, options.max);
     if (next === current) return false;
 

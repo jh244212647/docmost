@@ -27,6 +27,7 @@ import { getAppUrl } from "@/lib/config.ts";
 import { buildPageUrl } from "@/features/page/page.utils.ts";
 import classes from "@/features/share/components/share.module.css";
 import { useAtom } from "jotai";
+import { shareModalOpenAtom } from "@/features/share/atoms/share-modal-atom.ts";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { useSpaceQuery } from "@/features/space/queries/space-query.ts";
 import { SettingsRow } from "@/components/ui/settings-row";
@@ -139,8 +140,17 @@ export default function ShareModal({ readOnly }: ShareModalProps) {
     [publicLink, t],
   );
 
+  const [opened, setOpened] = useAtom(shareModalOpenAtom);
+
   return (
-    <Popover width={350} position="bottom" withArrow shadow="md">
+    <Popover
+      width={350}
+      position="bottom"
+      withArrow
+      shadow="md"
+      opened={opened}
+      onChange={setOpened}
+    >
       <Popover.Target>
         <Button
           size="compact-sm"

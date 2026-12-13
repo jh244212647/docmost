@@ -104,6 +104,7 @@ import {
   openPlusMenu,
   PlusMenu,
 } from "@/features/editor/extensions/plus-menu";
+import { BlockMenu, toggleBlockMenu } from "@/features/editor/extensions/block-menu";
 import StatusView from "@/features/editor/components/status/status-view.tsx";
 import DateView from "@/features/editor/components/date/date-view";
 import VideoView from "@/features/editor/components/video/video-view.tsx";
@@ -305,6 +306,7 @@ export const mainExtensions = [
     customNodes: ["transclusionSource", "transclusionReference", "tabPanel"],
     atomNodes: ["base"],
     openPlusMenu,
+    openBlockMenu: toggleBlockMenu,
   }),
   TextStyle,
   Color,
@@ -406,6 +408,7 @@ export const mainExtensions = [
     view: DocButtonView,
   }),
   PlusMenu,
+  BlockMenu,
   CustomCodeBlock.configure({
     view: CodeBlockView,
     //@ts-ignore

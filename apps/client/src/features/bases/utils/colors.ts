@@ -24,9 +24,6 @@ export interface ChoicePalette {
   text: string;
 }
 
-const WHITE = "rgb(255 255 255)";
-const INK = "rgb(24 24 27)";
-
 export const CHOICE_FAMILIES: ChoiceFamily[] = [
   "gray",
   "red",
@@ -197,11 +194,6 @@ const DARK: Record<ChoiceFamily, ShadeMap> = {
   },
 };
 
-/** The shades whose text is dark on a light background. */
-const DARK_TEXT_SHADES = new Set<ChoiceShade>(["Light2", "Light1"]);
-/** Bright shades that are too light for white text. */
-const DARK_TEXT_BRIGHT: ChoiceFamily[] = ["gray", "orange", "yellow"];
-
 /** Every colour name, family by family, lightest shade first. */
 export const CHOICE_COLOR_NAMES: string[] = CHOICE_FAMILIES.flatMap((family) =>
   CHOICE_SHADES.map((shade) => `${family}${shade}`),
@@ -226,18 +218,61 @@ export function parseChoiceColor(color: string | undefined): {
   return { family: "gray", shade: "Light2" };
 }
 
+/** The solid colour of an option: what a swatch, a dot or a bar is painted with. */
+export function getChoiceSolid(color: string | undefined, dark: boolean): string {
+  const { family, shade } = parseChoiceColor(color);
+  return (dark ? DARK : LIGHT)[family][shade];
+}
+
+function parseRgb(value: string): [number, number, number] | null {
+  const match = value.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+/** `a` at `amount` over `b`, both `rgb(r g b)`. */
+function mix(a: string, b: string, amount: number): string {
+  const pa = parseRgb(a);
+  const pb = parseRgb(b);
+  if (!pa || !pb) return a;
+  const channel = (i: number) => Math.round(pa[i] * amount + pb[i] * (1 - amount));
+  return `rgb(${channel(0)} ${channel(1)} ${channel(2)})`;
+}
+
+/**
+ * A very light wash of an option's colour, for the background behind a
+ * stack of cards. The grey family is mixed further, as its tint is pale.
+ */
+export function getChoiceWash(color: string | undefined, dark: boolean): string {
+  const { family } = parseChoiceColor(color);
+  if (dark) return mix(DARK[family]["Light1"], "rgb(19 20 22)", 0.4);
+  return mix(LIGHT[family]["Light1"], "rgb(255 255 255)", family === "gray" ? 0.3 : 0.15);
+}
+
+/**
+ * The text that reads on an option's solid colour: dark on the two lightest
+ * shades, white on the deeper ones.
+ */
+export function getChoiceSolidText(
+  color: string | undefined,
+  dark: boolean,
+): string {
+  const { shade } = parseChoiceColor(color);
+  const light = shade === "Light2" || shade === "Light1";
+  if (dark) return light ? "#e8eaed" : "#ffffff";
+  return light ? "#1f2329" : "#ffffff";
+}
+
+/**
+ * A chip's colours: the option's own colour behind text that reads on it.
+ */
 export function getChoicePalette(
   color: string | undefined,
   dark: boolean,
 ): ChoicePalette {
-  const { family, shade } = parseChoiceColor(color);
-  const bg = (dark ? DARK : LIGHT)[family][shade];
-  let text = WHITE;
-  if (!dark) {
-    if (DARK_TEXT_SHADES.has(shade)) text = INK;
-    else if (shade === "Bright" && DARK_TEXT_BRIGHT.includes(family)) text = INK;
-  }
-  return { bg, text };
+  return {
+    bg: getChoiceSolid(color, dark),
+    text: getChoiceSolidText(color, dark),
+  };
 }
 
 export function getChoices(

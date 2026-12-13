@@ -207,12 +207,23 @@ const PlusMenuPlugin = (editor: Editor) =>
         }
         close(true);
       };
+      // The menu stands on its line; the page moving under it takes the
+      // line away, so the menu goes too. Scrolling inside the menu (its own
+      // list) is not that.
+      const onScroll = (event: Event) => {
+        if (!current) return;
+        const target = event.target;
+        if (target instanceof Node && renderer.isInside(target)) return;
+        close(true);
+      };
       document.addEventListener("mousedown", onMouseDown);
+      window.addEventListener("scroll", onScroll, { capture: true, passive: true });
 
       return {
         update: () => sync(),
         destroy: () => {
           document.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("scroll", onScroll, { capture: true });
           if (current) renderer.onExit();
         },
       };

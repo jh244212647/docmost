@@ -9,7 +9,6 @@ import {
 } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import {
-  IconChevronDown,
   IconEye,
   IconEyeOff,
   IconPlus,
@@ -31,15 +30,21 @@ import {
   canGroupBy,
   groupRows,
   isEmptyValue,
+  isPersonType,
   valueForGroup,
   type RowGroup,
 } from "@/features/bases/utils/view-engine";
 import {
   CellValue,
-  ChoicePill,
   recordTitle,
 } from "@/features/bases/components/cell-display";
+import {
+  getChoiceSolid,
+  getChoiceSolidText,
+  getChoiceWash,
+} from "@/features/bases/utils/colors";
 import { ToolbarButton } from "@/features/bases/components/toolbar-button";
+import { ViewToolbarSlot } from "@/features/bases/components/toolbar-slot";
 import classes from "@/features/bases/styles/views.module.css";
 
 interface KanbanViewProps {
@@ -103,10 +108,10 @@ function QuickAdd({
         <button
           type="button"
           className={classes.kanbanAdd}
-          aria-label={t("Add record")}
           onClick={() => setOpen(true)}
         >
-          <IconPlus size={20} />
+          <IconPlus size={16} />
+          {t("Add record")}
         </button>
       )}
     </div>
@@ -176,7 +181,15 @@ export default function KanbanView({
     );
   }
 
-  const groups = groupRows(rows, groupProperty, ctx);
+  // The records without a value come first, as the boards of the reference
+  // show them; that column is left out when it has none. The columns of
+  // the options stay, empty or not.
+  const grouped = groupRows(rows, groupProperty, ctx);
+  const emptyGroup = grouped.find((group) => group.key === "");
+  const groups = [
+    ...(emptyGroup && emptyGroup.rows.length > 0 ? [emptyGroup] : []),
+    ...grouped.filter((group) => group.key !== ""),
+  ];
   const cardCandidates = properties.filter(
     (property) => !property.isPrimary && property.id !== groupProperty.id,
   );
@@ -216,12 +229,12 @@ export default function KanbanView({
 
   return (
     <div className={classes.kanban}>
-      <div className={classes.viewHeader}>
+      <ViewToolbarSlot>
         <Popover position="bottom-start" withinPortal shadow="md" radius="md">
           <Popover.Target>
             <ToolbarButton
               icon={IconStack2}
-              label={t("Stacked by {{field}}", { field: groupProperty.name })}
+              label={t("Grouped by {{field}}", { field: groupProperty.name })}
             />
           </Popover.Target>
           <Popover.Dropdown>
@@ -243,7 +256,7 @@ export default function KanbanView({
         {cardCandidates.length > 0 && (
           <Menu position="bottom-start" withinPortal shadow="md" radius="md">
             <Menu.Target>
-              <ToolbarButton icon={IconSettings} label={t("Customize cards")} />
+              <ToolbarButton icon={IconSettings} label={t("Card settings")} />
             </Menu.Target>
             <Menu.Dropdown mah={320} style={{ overflowY: "auto" }}>
               <Menu.Label>{t("Card fields")}</Menu.Label>
@@ -264,17 +277,25 @@ export default function KanbanView({
             </Menu.Dropdown>
           </Menu>
         )}
-      </div>
+      </ViewToolbarSlot>
 
       <div className={classes.kanbanColumns}>
         {groups.map((group) => {
           const isEmptyGroup =
             group.key === "" && groupProperty.type !== "checkbox";
-          const label = isEmptyGroup ? t("No option") : t(group.label);
+          const label = isEmptyGroup ? t("Uncategorized") : t(group.label);
+          // A group of a field without colours (a person, a text) is named
+          // in plain text in the middle of the header.
+          const plain = !group.color && !isEmptyGroup;
           return (
             <div
               key={group.key || "__none__"}
               className={classes.kanbanColumn}
+              style={{
+                backgroundColor: group.color
+                  ? getChoiceWash(group.color, dark)
+                  : undefined,
+              }}
               data-drop={dropKey === group.key || undefined}
               onDragOver={(event) => {
                 if (!editable || !dragRowRef.current) return;
@@ -292,31 +313,24 @@ export default function KanbanView({
                 onDrop(group);
               }}
             >
-              <div className={classes.kanbanColumnHeader}>
-                <span className={classes.kanbanColumnName}>
-                  {group.color ? (
-                    <ChoicePill
-                      choice={{
-                        id: group.key,
-                        name: group.label,
-                        color: group.color,
-                      }}
-                      dark={dark}
-                    />
-                  ) : (
-                    <span
-                      className={
-                        isEmptyGroup
-                          ? classes.kanbanNoOption
-                          : classes.kanbanPlainLabel
-                      }
-                    >
-                      {label}
-                    </span>
-                  )}
-                </span>
+              <div
+                className={classes.kanbanColumnHeader}
+                data-center={plain || undefined}
+              >
+                {group.color ? (
+                  <span
+                    className={classes.kanbanColumnPill}
+                    style={{
+                      backgroundColor: getChoiceSolid(group.color, dark),
+                      color: getChoiceSolidText(group.color, dark),
+                    }}
+                  >
+                    {label}
+                  </span>
+                ) : (
+                  <span className={classes.kanbanColumnLabel}>{label}</span>
+                )}
                 <span className={classes.kanbanCount}>{group.rows.length}</span>
-                <IconChevronDown size={20} className={classes.kanbanChevron} />
               </div>
 
               <div className={classes.kanbanCards}>
@@ -341,24 +355,38 @@ export default function KanbanView({
                       }}
                       onClick={() => onOpenRecord(row.id)}
                     >
-                      <div className={classes.kanbanCardTitle}>
-                        {recordTitle(row, primary, t("Untitled"), ctx)}
+                      <div
+                        className={classes.kanbanCardTitle}
+                        data-untitled={
+                          !recordTitle(row, primary, "", ctx) || undefined
+                        }
+                      >
+                        {recordTitle(row, primary, t("Untitled record"), ctx)}
                       </div>
                       {cardFields.map((property) => {
                         if (isEmptyValue(cellValue(row, property, ctx))) return null;
                         const Icon = FIELD_TYPE_ICONS[property.type];
                         return (
-                          <div className={classes.kanbanCardField} key={property.id}>
+                          <div
+                            className={classes.kanbanCardField}
+                            data-person={isPersonType(property.type) || undefined}
+                            data-long={property.type === "longText" || undefined}
+                            key={property.id}
+                          >
                             <div className={classes.kanbanCardFieldLabel}>
                               <Icon size={16} stroke={1.75} />
-                              <span>{property.name}</span>
+                              <span>
+                                {t("Field label", { field: property.name })}
+                              </span>
                             </div>
-                            <CellValue
-                              property={property}
-                              row={row}
-                              dark={dark}
-                              ctx={ctx}
-                            />
+                            <div className={classes.kanbanCardFieldValue}>
+                              <CellValue
+                                property={property}
+                                row={row}
+                                dark={dark}
+                                ctx={ctx}
+                              />
+                            </div>
                           </div>
                         );
                       })}

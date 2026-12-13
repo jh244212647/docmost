@@ -7,11 +7,17 @@ import {
   TextSelection,
 } from "@tiptap/pm/state";
 import { Fragment, Slice } from "@tiptap/pm/model";
+import { blockHandleIcon } from "./block-handle-icon";
 import type { Node, ResolvedPos } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
 import { hasTabsBlock } from "@docmost/editor-ext";
 
 const LIST_ITEM_TYPES = new Set(["listItem", "taskItem"]);
+
+/** The handle's size, and the space between it and the block it belongs to. */
+const HANDLE_WIDTH = 42;
+const HANDLE_HEIGHT = 26;
+const HANDLE_GAP = 6;
 
 export interface GlobalDragHandleOptions {
   /**
@@ -47,6 +53,17 @@ export interface GlobalDragHandleOptions {
    * Without it the plus button does nothing.
    */
   openPlusMenu?: (view: EditorView, pos: number) => void;
+
+  /**
+   * Opens the block menu for the block at `pos`, at the pointer; a second
+   * call for the block the menu is already open for closes it. Without it
+   * the grip only drags, and a right click keeps the browser's own menu.
+   */
+  openBlockMenu?: (
+    view: EditorView,
+    pos: number,
+    coords: { x: number; y: number },
+  ) => void;
 }
 function absoluteRect(node: Element) {
   const data = node.getBoundingClientRect();
@@ -493,6 +510,21 @@ export function DragHandlePlugin(
   // insert without having to hit-test the click position again.
   let hoveredNode: Element | null = null;
 
+  // The block's own icon and the grip, which sit side by side in the handle.
+  const typeElement = document.createElement("span");
+  typeElement.className = "drag-handle-type";
+  const gripElement = document.createElement("span");
+  gripElement.className = "drag-handle-grip";
+
+  /** Shows the icon of the kind of block the handle is over. */
+  function setHandleType(block: Node | null, dom: Element) {
+    const icon = blockHandleIcon(block, dom);
+    if (dragHandleElement?.dataset.blockType === icon.key) return;
+    if (dragHandleElement) dragHandleElement.dataset.blockType = icon.key;
+    typeElement.style.backgroundColor = icon.color;
+    typeElement.innerHTML = icon.svg;
+  }
+
   function hideDragHandle() {
     if (dragHandleElement) {
       dragHandleElement.classList.add("hide");
@@ -503,13 +535,33 @@ export function DragHandlePlugin(
     hoveredNode = null;
   }
 
-  function showDragHandle() {
+  /**
+   * A block with something in it shows its grip, which opens the block
+   * menu and drags the block. An empty line shows the plus instead, which
+   * opens the insert menu. As in the reference, the two never show together.
+   */
+  function showDragHandle(emptyLine: boolean) {
     if (dragHandleElement) {
-      dragHandleElement.classList.remove("hide");
+      dragHandleElement.classList.toggle("hide", emptyLine);
     }
     if (plusHandleElement) {
-      plusHandleElement.classList.remove("hide");
+      plusHandleElement.classList.toggle("hide", !emptyLine);
     }
+  }
+
+  /** An empty paragraph, or a list item that holds nothing but one. */
+  function isEmptyLine(node: Node | null | undefined): boolean {
+    if (!node) return false;
+    if (node.type.name === "paragraph") return node.content.size === 0;
+    if (LIST_ITEM_TYPES.has(node.type.name)) {
+      const only = node.firstChild;
+      return (
+        node.childCount === 1 &&
+        only?.type.name === "paragraph" &&
+        only.content.size === 0
+      );
+    }
+    return false;
   }
 
   /**
@@ -577,6 +629,56 @@ export function DragHandlePlugin(
     view.focus();
   }
 
+  /** The document node of the block the element stands for. */
+  function blockNodeAt(node: Element, view: EditorView): Node | null {
+    const pos = blockPosOfNode(view, node);
+    return pos == null ? null : view.state.doc.nodeAt(pos);
+  }
+
+  function blockPosOfNode(view: EditorView, node: Element): number | null {
+    let pos = nodePosAtDOM(node, view, options);
+    if (pos == null || pos < 0) return null;
+    pos = calcNodePos(pos, view);
+
+    // A position inside a top-level block (in its text) is not the block's
+    // own: it is where the block starts.
+    const at = view.state.doc.nodeAt(pos);
+    if (!at || at.isInline) {
+      const $inside = view.state.doc.resolve(pos);
+      if ($inside.depth === 0) return null;
+      pos = $inside.before($inside.depth);
+    }
+
+    const $pos = view.state.doc.resolve(pos);
+    for (let depth = $pos.depth; depth > 0; depth--) {
+      if ($pos.node(depth).type.name === "table") return $pos.before(depth);
+    }
+    return pos;
+  }
+
+  /**
+   * The position of the block under the pointer, the way the drag handle
+   * takes it: the list item, not the line; the toggle, not its title; the
+   * whole table, not the cell. Null when the pointer is not on a block.
+   */
+  function blockPosAtCoords(
+    view: EditorView,
+    coords: { x: number; y: number },
+  ): number | null {
+    const node = nodeDOMAtCoords(coords, options, view);
+    if (!(node instanceof Element)) return null;
+
+    const excludedTagList = options.excludedTags.concat(["ol", "ul"]).join(", ");
+    if (
+      node.matches(excludedTagList) ||
+      node.matches(".not-draggable-match") ||
+      node.closest(".not-draggable")
+    ) {
+      return null;
+    }
+    return blockPosOfNode(view, node);
+  }
+
   function hideHandleOnEditorOut(event: MouseEvent) {
     if (event.target instanceof Element) {
       // Check if the relatedTarget class is still inside the editor
@@ -601,6 +703,9 @@ export function DragHandlePlugin(
       dragHandleElement.draggable = true;
       dragHandleElement.dataset.dragHandle = "";
       dragHandleElement.classList.add("drag-handle");
+
+      // The block's own icon and the grip, side by side in the handle.
+      dragHandleElement.append(typeElement, gripElement);
 
       function onDragHandleDrag(e: DragEvent) {
         hideDragHandle();
@@ -640,6 +745,51 @@ export function DragHandlePlugin(
 
       plusHandleElement.addEventListener("mousedown", onPlusHandleMouseDown);
 
+      /** The block the handle belongs to: it sits to the left of it. */
+      function handleBlockPos(): number | null {
+        if (!dragHandleElement) return null;
+        const rect = dragHandleElement.getBoundingClientRect();
+        return (
+          blockPosAtCoords(view, {
+            x: rect.left + 50 + options.dragHandleWidth,
+            y: rect.top + rect.height / 2,
+          }) ?? (hoveredNode ? blockPosOfNode(view, hoveredNode) : null)
+        );
+      }
+
+      // A click on the grip opens the block menu at the grip, and closes it
+      // again. A drag moves the block and does not open anything: the
+      // browser sends no click after a drag.
+      function onDragHandleClick(e: MouseEvent) {
+        if (!view.editable || !options.openBlockMenu || !dragHandleElement) return;
+        const pos = handleBlockPos();
+        if (pos == null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = dragHandleElement.getBoundingClientRect();
+        options.openBlockMenu(view, pos, { x: rect.right + 4, y: rect.top });
+      }
+
+      function onDragHandleContextMenu(e: MouseEvent) {
+        if (!view.editable || !options.openBlockMenu) return;
+        const pos = handleBlockPos();
+        if (pos == null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        options.openBlockMenu(view, pos, { x: e.clientX, y: e.clientY });
+      }
+
+      // The editor keeps the focus and its selection when the grip is
+      // pressed: a click opens a menu on the block, it does not take the
+      // caret out of the document.
+      function onDragHandleMouseDown(e: MouseEvent) {
+        e.preventDefault();
+      }
+
+      dragHandleElement.addEventListener("mousedown", onDragHandleMouseDown);
+      dragHandleElement.addEventListener("click", onDragHandleClick);
+      dragHandleElement.addEventListener("contextmenu", onDragHandleContextMenu);
+
       hideDragHandle();
 
       if (!handleBySelector) {
@@ -650,6 +800,14 @@ export function DragHandlePlugin(
         "mouseout",
         hideHandleOnEditorOut,
       );
+
+      // The handle stands where the pointer left it. When the page moves
+      // under the pointer the block it belongs to is no longer there, so it
+      // goes; it comes back with the next move of the pointer over a block.
+      window.addEventListener("scroll", hideDragHandle, {
+        capture: true,
+        passive: true,
+      });
 
       return {
         destroy: () => {
@@ -662,6 +820,15 @@ export function DragHandlePlugin(
             onDragHandleDragEnd,
           );
           dragHandleElement?.removeEventListener(
+            "mousedown",
+            onDragHandleMouseDown,
+          );
+          dragHandleElement?.removeEventListener("click", onDragHandleClick);
+          dragHandleElement?.removeEventListener(
+            "contextmenu",
+            onDragHandleContextMenu,
+          );
+          dragHandleElement?.removeEventListener(
             "dragstart",
             onDragHandleDragStart,
           );
@@ -672,6 +839,9 @@ export function DragHandlePlugin(
           );
           plusHandleElement?.remove();
           plusHandleElement = null;
+          window.removeEventListener("scroll", hideDragHandle, {
+            capture: true,
+          });
           view?.dom?.parentElement?.removeEventListener(
             "mouseout",
             hideHandleOnEditorOut,
@@ -712,6 +882,9 @@ export function DragHandlePlugin(
           }
 
           hoveredNode = node;
+          const block = blockNodeAt(node, view);
+          const emptyLine = isEmptyLine(block);
+          setHandleType(block, node);
 
           const isCustomNode = isCustomNodeDOM(node, options);
 
@@ -726,15 +899,25 @@ export function DragHandlePlugin(
             const inner =
               (rendererOuter.firstElementChild as HTMLElement | null) ??
               rendererOuter;
-            const innerRect = absoluteRect(inner);
+            // A wrapper that reaches left of its renderer is a gutter kept
+            // for the handle, not part of the block.
+            const box =
+              absoluteRect(inner).left < absoluteRect(rendererOuter).left
+                ? rendererOuter
+                : inner;
+            const boxRect = absoluteRect(box);
             if (!dragHandleElement) return;
-            dragHandleElement.style.left = `${innerRect.left + 4}px`;
-            dragHandleElement.style.top = `${innerRect.top + 4}px`;
+            // Beside the block, level with its top, as in Feishu; in its
+            // corner only where there is no page left for the handle.
+            const beside = boxRect.left - HANDLE_WIDTH - HANDLE_GAP;
+            const inside = beside < 0;
+            dragHandleElement.style.left = `${inside ? boxRect.left + 4 : beside}px`;
+            dragHandleElement.style.top = `${boxRect.top + (inside ? 4 : 0)}px`;
             if (plusHandleElement) {
-              plusHandleElement.style.left = `${innerRect.left - 24}px`;
-              plusHandleElement.style.top = `${innerRect.top + 4}px`;
+              plusHandleElement.style.left = `${inside ? boxRect.left + 4 : beside}px`;
+              plusHandleElement.style.top = `${boxRect.top + (inside ? 4 : 1)}px`;
             }
-            showDragHandle();
+            showDragHandle(emptyLine);
             return;
           }
 
@@ -747,7 +930,7 @@ export function DragHandlePlugin(
 
           const rect = absoluteRect(node);
 
-          rect.top += (lineHeight - 24) / 2;
+          rect.top += (lineHeight - HANDLE_HEIGHT) / 2;
           rect.top += paddingTop;
           // Li markers
           if (node.matches("ul:not([data-type=taskList]) li, ol li")) {
@@ -764,17 +947,52 @@ export function DragHandlePlugin(
 
           if (!dragHandleElement) return;
 
-          dragHandleElement.style.left = `${rect.left - rect.width}px`;
+          // The handle stands off the text it belongs to, as in Feishu.
+          dragHandleElement.style.left = `${rect.left - rect.width - HANDLE_WIDTH - HANDLE_GAP}px`;
           dragHandleElement.style.top = `${rect.top}px`;
           if (plusHandleElement) {
-            // 24px wide, with a 2px gap to the grip
-            plusHandleElement.style.left = `${rect.left - rect.width - 26}px`;
+            // 24px wide, with its right edge where the handle's is
+            plusHandleElement.style.left = `${rect.left - rect.width - HANDLE_GAP - 24}px`;
             plusHandleElement.style.top = `${rect.top}px`;
           }
-          showDragHandle();
+          showDragHandle(emptyLine);
         },
         keydown: () => {
           hideDragHandle();
+        },
+        // A right click on a block opens the block menu. A right click on
+        // selected text, or in a field of a block's own editor, keeps the
+        // browser's menu.
+        contextmenu: (view, event) => {
+          if (!view.editable || !options.openBlockMenu) return false;
+
+          const target = event.target;
+          if (!(target instanceof Element)) return false;
+          if (target.closest(".ProseMirror") !== view.dom) return false;
+          const editable = target.closest('[contenteditable="true"]');
+          if (
+            target.closest("input, textarea") ||
+            (editable && editable !== view.dom)
+          ) {
+            return false;
+          }
+          const { selection } = view.state;
+          if (selection instanceof TextSelection && !selection.empty) {
+            return false;
+          }
+
+          const pos = blockPosAtCoords(view, {
+            x: event.clientX,
+            y: event.clientY,
+          });
+          if (pos == null) return false;
+
+          event.preventDefault();
+          options.openBlockMenu(view, pos, {
+            x: event.clientX,
+            y: event.clientY,
+          });
+          return true;
         },
         mousewheel: () => {
           hideDragHandle();
@@ -876,6 +1094,7 @@ const GlobalDragHandle = Extension.create({
       customNodes: [],
       atomNodes: [],
       openPlusMenu: undefined,
+      openBlockMenu: undefined,
     };
   },
 
@@ -890,6 +1109,7 @@ const GlobalDragHandle = Extension.create({
         customNodes: this.options.customNodes,
         atomNodes: this.options.atomNodes,
         openPlusMenu: this.options.openPlusMenu,
+        openBlockMenu: this.options.openBlockMenu,
       }),
     ];
   },
