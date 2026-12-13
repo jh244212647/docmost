@@ -59,7 +59,11 @@ export function DiagramNameDialog({
       ? diagramName(fileName)
       : suggestDiagramName(
           editor,
-          type === "drawio" ? t("Drawio diagram") : t("Excalidraw diagram"),
+          type === "drawio"
+            ? t("Drawio diagram")
+            : type === "mindmap"
+              ? t("Mind map")
+              : t("Excalidraw diagram"),
         ),
   );
   const [error, setError] = useState("");

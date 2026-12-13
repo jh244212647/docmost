@@ -1,0 +1,303 @@
+{
+  "id": "uml-class",
+  "category": "uml",
+  "elements": [
+    {
+      "type": "rectangle",
+      "id": "animal-n",
+      "x": 20,
+      "y": 20,
+      "width": 240,
+      "height": 44,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "animal"
+      ],
+      "label": {
+        "text": "Animal",
+        "fontSize": 18,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "animal-a",
+      "x": 20,
+      "y": 64,
+      "width": 240,
+      "height": 64,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "animal"
+      ],
+      "label": {
+        "text": "+ name: String\n+ age: int",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "left",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "animal-m",
+      "x": 20,
+      "y": 128,
+      "width": 240,
+      "height": 64,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "animal"
+      ],
+      "label": {
+        "text": "+ eat(): void\n+ sleep(): void",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "left",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "dog-n",
+      "x": 420,
+      "y": 20,
+      "width": 240,
+      "height": 44,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "dog"
+      ],
+      "label": {
+        "text": "Dog",
+        "fontSize": 18,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "dog-a",
+      "x": 420,
+      "y": 64,
+      "width": 240,
+      "height": 40,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "dog"
+      ],
+      "label": {
+        "text": "+ breed: String",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "left",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "dog-m",
+      "x": 420,
+      "y": 104,
+      "width": 240,
+      "height": 64,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "dog"
+      ],
+      "label": {
+        "text": "+ bark(): void\n+ eat(): void",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "left",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "owner-n",
+      "x": 420,
+      "y": 260,
+      "width": 240,
+      "height": 44,
+      "strokeColor": "#2ea25a",
+      "backgroundColor": "#dff3e6",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "owner"
+      ],
+      "label": {
+        "text": "Owner",
+        "fontSize": 18,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "owner-a",
+      "x": 420,
+      "y": 304,
+      "width": 240,
+      "height": 64,
+      "strokeColor": "#2ea25a",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "owner"
+      ],
+      "label": {
+        "text": "+ name: String\n+ phone: String",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "left",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "owner-m",
+      "x": 420,
+      "y": 368,
+      "width": 240,
+      "height": 40,
+      "strokeColor": "#2ea25a",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "groupIds": [
+        "owner"
+      ],
+      "label": {
+        "text": "+ adopt(d: Dog): void",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "left",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p1",
+      "x": 420,
+      "y": 106,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -160,
+          0
+        ]
+      ],
+      "strokeColor": "#4e6ceb",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "triangle_outline",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "p2",
+      "x": 540,
+      "y": 260,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -68
+        ]
+      ],
+      "strokeColor": "#2ea25a",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": "diamond",
+      "label": {
+        "text": "1..n",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#2ea25a"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t3",
+      "x": 304,
+      "y": 76,
+      "text": "继承",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "color": "#646a73",
+      "textAlign": "left"
+    },
+    {
+      "type": "text",
+      "id": "t4",
+      "x": 552,
+      "y": 214,
+      "text": "组合",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "color": "#646a73",
+      "textAlign": "left"
+    }
+  ]
+}

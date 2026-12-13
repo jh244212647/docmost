@@ -46,7 +46,9 @@ export function DiagramPlaceholder({
           <Text component="span" size="lg" c="dimmed">
             {type === "drawio"
               ? t("Double-click to edit Draw.io diagram")
-              : t("Double-click to edit Excalidraw diagram")}
+              : type === "mindmap"
+                ? t("Double-click to edit mind map")
+                : t("Double-click to edit Excalidraw diagram")}
           </Text>
         </Group>
       </Card>

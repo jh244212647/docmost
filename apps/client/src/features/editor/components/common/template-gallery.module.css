@@ -1,0 +1,97 @@
+/* The template library of the whiteboard: sections, a grid of previews. */
+
+.gallery {
+  display: flex;
+  height: min(560px, 70vh);
+}
+
+.sections {
+  flex: 0 0 132px;
+  padding-right: 12px;
+  overflow-y: auto;
+  border-right: 1px solid light-dark(#dee0e3, #3a3b3e);
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  margin: 0 0 2px;
+  color: light-dark(#1f2329, #dee0e3);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: light-dark(#f2f3f5, #2f3033);
+  }
+
+  &[data-active] {
+    color: #3370ff;
+    background: light-dark(#e2e8fc, #2b3350);
+  }
+}
+
+.templates {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  grid-auto-rows: max-content;
+  gap: 12px;
+  align-content: start;
+  padding: 0 4px 4px 16px;
+  overflow-y: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 170px;
+  padding: 0;
+  overflow: hidden;
+  color: light-dark(#1f2329, #dee0e3);
+  font: inherit;
+  text-align: left;
+  background: light-dark(#ffffff, #242528);
+  border: 1px solid light-dark(#dee0e3, #3a3b3e);
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #3370ff;
+  }
+}
+
+.preview {
+  display: flex;
+  flex: 0 0 132px;
+  align-items: center;
+  justify-content: center;
+  /* a definite height: the picture's max-height is a share of it */
+  height: 132px;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+  background: light-dark(#f5f6f7, #1f2023);
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+}
+
+.name {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -19,5 +19,11 @@ export default defineConfig({
     execArgv: ['--no-webstorage'],
     globals: true,
     setupFiles: [],
+    server: {
+      deps: {
+        // its bundle imports one of its dependencies without a file extension
+        inline: ['@excalidraw/excalidraw'],
+      },
+    },
   },
 });

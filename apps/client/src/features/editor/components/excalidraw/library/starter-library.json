@@ -1,0 +1,1669 @@
+[
+  {
+    "id": "flow-process",
+    "name": {
+      "zh": "处理",
+      "en": "Process"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 60,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": {
+          "type": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "flow-decision",
+    "name": {
+      "zh": "判断",
+      "en": "Decision"
+    },
+    "elements": [
+      {
+        "type": "diamond",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 80,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "flow-terminator",
+    "name": {
+      "zh": "起止",
+      "en": "Start / end"
+    },
+    "elements": [
+      {
+        "type": "ellipse",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 60,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "flow-data",
+    "name": {
+      "zh": "数据",
+      "en": "Data"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 20,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            80,
+            60
+          ],
+          [
+            -20,
+            60
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "backgroundColor": "transparent",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "flow-preparation",
+    "name": {
+      "zh": "准备",
+      "en": "Preparation"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 20,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            0
+          ],
+          [
+            100,
+            30
+          ],
+          [
+            80,
+            60
+          ],
+          [
+            0,
+            60
+          ],
+          [
+            -20,
+            30
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "backgroundColor": "transparent",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "flow-manual-input",
+    "name": {
+      "zh": "人工输入",
+      "en": "Manual input"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 0,
+        "y": 14,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            120,
+            -14
+          ],
+          [
+            120,
+            46
+          ],
+          [
+            0,
+            46
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "backgroundColor": "transparent",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "flow-predefined",
+    "name": {
+      "zh": "预定义流程",
+      "en": "Predefined process"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 60,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": {
+          "type": 3
+        }
+      },
+      {
+        "type": "line",
+        "id": "s2",
+        "x": 14,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            60
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s3",
+        "x": 106,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            60
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "flow-database",
+    "name": {
+      "zh": "数据库",
+      "en": "Database"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 0,
+        "y": 10,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            60
+          ],
+          [
+            100,
+            60
+          ],
+          [
+            98.74639560909118,
+            62.22520933956315
+          ],
+          [
+            95.04844339512096,
+            64.33883739117559
+          ],
+          [
+            89.0915741234015,
+            66.23489801858733
+          ],
+          [
+            81.17449009293668,
+            67.8183148246803
+          ],
+          [
+            71.69418695587791,
+            69.0096886790242
+          ],
+          [
+            61.126046697815724,
+            69.74927912181823
+          ],
+          [
+            50,
+            70
+          ],
+          [
+            38.87395330218428,
+            69.74927912181823
+          ],
+          [
+            28.305813044122097,
+            69.0096886790242
+          ],
+          [
+            18.825509907063324,
+            67.8183148246803
+          ],
+          [
+            10.908425876598528,
+            66.23489801858734
+          ],
+          [
+            4.951556604879045,
+            64.33883739117559
+          ],
+          [
+            1.2536043909088121,
+            62.225209339563136
+          ],
+          [
+            0,
+            60
+          ],
+          [
+            100,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "ellipse",
+        "id": "s2",
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 20,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "flow-note",
+    "name": {
+      "zh": "注释",
+      "en": "Note"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            102,
+            0
+          ],
+          [
+            120,
+            18
+          ],
+          [
+            120,
+            70
+          ],
+          [
+            0,
+            70
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#fff3c4",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s2",
+        "x": 102,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            18
+          ],
+          [
+            18,
+            18
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "arrow-solid",
+    "name": {
+      "zh": "实线箭头",
+      "en": "Solid arrow"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            140,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "arrow",
+        "startArrowhead": null
+      }
+    ]
+  },
+  {
+    "id": "arrow-dashed",
+    "name": {
+      "zh": "虚线箭头",
+      "en": "Dashed arrow"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            140,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "arrow",
+        "startArrowhead": null,
+        "strokeStyle": "dashed"
+      }
+    ]
+  },
+  {
+    "id": "arrow-both",
+    "name": {
+      "zh": "双向箭头",
+      "en": "Two-way arrow"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            140,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "arrow",
+        "startArrowhead": "arrow"
+      }
+    ]
+  },
+  {
+    "id": "arrow-line",
+    "name": {
+      "zh": "连线",
+      "en": "Connector"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            140,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "arrow-elbow",
+    "name": {
+      "zh": "直角箭头",
+      "en": "Right-angle arrow"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            70,
+            0
+          ],
+          [
+            70,
+            50
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "arrow",
+        "startArrowhead": null
+      }
+    ]
+  },
+  {
+    "id": "uml-class",
+    "name": {
+      "zh": "类",
+      "en": "Class"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 140,
+        "height": 36,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 0,
+        "y": 36,
+        "width": 140,
+        "height": 60,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s3",
+        "x": 0,
+        "y": 96,
+        "width": 140,
+        "height": 60,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "uml-interface",
+    "name": {
+      "zh": "接口",
+      "en": "Interface"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 140,
+        "height": 36,
+        "strokeColor": "#1f9c9c",
+        "backgroundColor": "#d9f1f1",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 0,
+        "y": 36,
+        "width": 140,
+        "height": 60,
+        "strokeColor": "#1f9c9c",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s3",
+        "x": 0,
+        "y": 96,
+        "width": 140,
+        "height": 60,
+        "strokeColor": "#1f9c9c",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "text",
+        "id": "s4",
+        "x": 36,
+        "y": 8,
+        "text": "«interface»",
+        "fontSize": 12,
+        "fontFamily": 2,
+        "color": "#1f9c9c",
+        "textAlign": "center"
+      }
+    ]
+  },
+  {
+    "id": "uml-component",
+    "name": {
+      "zh": "组件",
+      "en": "Component"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 16,
+        "y": 0,
+        "width": 124,
+        "height": 80,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": {
+          "type": 3
+        }
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 0,
+        "y": 14,
+        "width": 30,
+        "height": 16,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s3",
+        "x": 0,
+        "y": 50,
+        "width": 30,
+        "height": 16,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "uml-package",
+    "name": {
+      "zh": "包",
+      "en": "Package"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 60,
+        "height": 18,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 0,
+        "y": 18,
+        "width": 140,
+        "height": 70,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "uml-actor",
+    "name": {
+      "zh": "参与者",
+      "en": "Actor"
+    },
+    "elements": [
+      {
+        "type": "ellipse",
+        "id": "s1",
+        "x": 20,
+        "y": 0,
+        "width": 24,
+        "height": 24,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s2",
+        "x": 32,
+        "y": 24,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            34
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s3",
+        "x": 10,
+        "y": 36,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            44,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s4",
+        "x": 32,
+        "y": 58,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            -18,
+            26
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s5",
+        "x": 32,
+        "y": 58,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            26
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "uml-usecase",
+    "name": {
+      "zh": "用例",
+      "en": "Use case"
+    },
+    "elements": [
+      {
+        "type": "ellipse",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 64,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "uml-inheritance",
+    "name": {
+      "zh": "继承",
+      "en": "Inheritance"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 90,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -90
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "triangle_outline",
+        "startArrowhead": null
+      }
+    ]
+  },
+  {
+    "id": "uml-composition",
+    "name": {
+      "zh": "组合",
+      "en": "Composition"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 90,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -90
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "arrow",
+        "startArrowhead": "diamond"
+      }
+    ]
+  },
+  {
+    "id": "uml-aggregation",
+    "name": {
+      "zh": "聚合",
+      "en": "Aggregation"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 90,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -90
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "arrow",
+        "startArrowhead": "diamond_outline"
+      }
+    ]
+  },
+  {
+    "id": "uml-dependency",
+    "name": {
+      "zh": "依赖",
+      "en": "Dependency"
+    },
+    "elements": [
+      {
+        "type": "arrow",
+        "id": "s1",
+        "x": 0,
+        "y": 90,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -90
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "endArrowhead": "arrow",
+        "startArrowhead": null,
+        "strokeStyle": "dashed"
+      }
+    ]
+  },
+  {
+    "id": "lane-horizontal",
+    "name": {
+      "zh": "横向泳道",
+      "en": "Horizontal lane"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 120,
+        "strokeColor": "#646a73",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 120,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "lane-vertical",
+    "name": {
+      "zh": "纵向泳道",
+      "en": "Vertical lane"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 180,
+        "height": 360,
+        "strokeColor": "#646a73",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 0,
+        "y": 0,
+        "width": 180,
+        "height": 44,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "arch-service",
+    "name": {
+      "zh": "服务",
+      "en": "Service"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 64,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": {
+          "type": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "arch-database",
+    "name": {
+      "zh": "数据库",
+      "en": "Database"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 0,
+        "y": 10,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            64
+          ],
+          [
+            110,
+            64
+          ],
+          [
+            108.6210351700003,
+            66.22520933956315
+          ],
+          [
+            104.55328773463305,
+            68.33883739117559
+          ],
+          [
+            98.00073153574164,
+            70.23489801858733
+          ],
+          [
+            89.29193910223034,
+            71.8183148246803
+          ],
+          [
+            78.8636056514657,
+            73.0096886790242
+          ],
+          [
+            67.2386513675973,
+            73.74927912181823
+          ],
+          [
+            55,
+            74
+          ],
+          [
+            42.761348632402715,
+            73.74927912181823
+          ],
+          [
+            31.136394348534306,
+            73.0096886790242
+          ],
+          [
+            20.708060897769656,
+            71.8183148246803
+          ],
+          [
+            11.999268464258378,
+            70.23489801858734
+          ],
+          [
+            5.446712265366955,
+            68.33883739117559
+          ],
+          [
+            1.3789648299996955,
+            66.22520933956314
+          ],
+          [
+            0,
+            64
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "strokeColor": "#1f9c9c",
+        "backgroundColor": "#d9f1f1",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "ellipse",
+        "id": "s2",
+        "x": 0,
+        "y": 0,
+        "width": 110,
+        "height": 20,
+        "strokeColor": "#1f9c9c",
+        "backgroundColor": "#d9f1f1",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "arch-queue",
+    "name": {
+      "zh": "消息队列",
+      "en": "Message queue"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 140,
+        "height": 56,
+        "strokeColor": "#1f9c9c",
+        "backgroundColor": "#d9f1f1",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": {
+          "type": 3
+        }
+      },
+      {
+        "type": "line",
+        "id": "s2",
+        "x": 36,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "strokeColor": "#1f9c9c",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s3",
+        "x": 70,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "strokeColor": "#1f9c9c",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s4",
+        "x": 104,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "strokeColor": "#1f9c9c",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "arch-cache",
+    "name": {
+      "zh": "缓存",
+      "en": "Cache"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 64,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#fff3c4",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": {
+          "type": 3
+        }
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 8,
+        "y": 8,
+        "width": 114,
+        "height": 48,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#fff3c4",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "arch-gateway",
+    "name": {
+      "zh": "网关",
+      "en": "Gateway"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 64,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": {
+          "type": 3
+        }
+      },
+      {
+        "type": "rectangle",
+        "id": "s2",
+        "x": 0,
+        "y": 0,
+        "width": 22,
+        "height": 64,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "arch-client",
+    "name": {
+      "zh": "客户端",
+      "en": "Client"
+    },
+    "elements": [
+      {
+        "type": "rectangle",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 110,
+        "height": 76,
+        "strokeColor": "#1f2329",
+        "backgroundColor": "#ffffff",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s2",
+        "x": 55,
+        "y": 76,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s3",
+        "x": 25,
+        "y": 96,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  },
+  {
+    "id": "mark-numbers",
+    "name": {
+      "zh": "序号",
+      "en": "Numbers"
+    },
+    "elements": [
+      {
+        "type": "ellipse",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "width": 36,
+        "height": 36,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "label": {
+          "text": "1",
+          "fontSize": 16,
+          "fontFamily": 2,
+          "color": "#4e6ceb"
+        }
+      },
+      {
+        "type": "ellipse",
+        "id": "s2",
+        "x": 44,
+        "y": 0,
+        "width": 36,
+        "height": 36,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "label": {
+          "text": "2",
+          "fontSize": 16,
+          "fontFamily": 2,
+          "color": "#4e6ceb"
+        }
+      },
+      {
+        "type": "ellipse",
+        "id": "s3",
+        "x": 88,
+        "y": 0,
+        "width": 36,
+        "height": 36,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "label": {
+          "text": "3",
+          "fontSize": 16,
+          "fontFamily": 2,
+          "color": "#4e6ceb"
+        }
+      },
+      {
+        "type": "ellipse",
+        "id": "s4",
+        "x": 132,
+        "y": 0,
+        "width": 36,
+        "height": 36,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "label": {
+          "text": "4",
+          "fontSize": 16,
+          "fontFamily": 2,
+          "color": "#4e6ceb"
+        }
+      },
+      {
+        "type": "ellipse",
+        "id": "s5",
+        "x": 176,
+        "y": 0,
+        "width": 36,
+        "height": 36,
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null,
+        "label": {
+          "text": "5",
+          "fontSize": 16,
+          "fontFamily": 2,
+          "color": "#4e6ceb"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mark-flag",
+    "name": {
+      "zh": "旗标",
+      "en": "Flag"
+    },
+    "elements": [
+      {
+        "type": "line",
+        "id": "s1",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            84
+          ]
+        ],
+        "strokeColor": "#1f2329",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      },
+      {
+        "type": "line",
+        "id": "s2",
+        "x": 0,
+        "y": 0,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            56,
+            14
+          ],
+          [
+            0,
+            30
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "strokeColor": "#4e6ceb",
+        "backgroundColor": "#e2e8fc",
+        "fillStyle": "solid",
+        "strokeWidth": 1,
+        "roughness": 0,
+        "roundness": null
+      }
+    ]
+  }
+]

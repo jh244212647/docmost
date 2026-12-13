@@ -1,0 +1,394 @@
+{
+  "id": "arch-services",
+  "category": "arch",
+  "elements": [
+    {
+      "type": "rectangle",
+      "id": "client",
+      "x": 20,
+      "y": 160,
+      "width": 140,
+      "height": 60,
+      "strokeColor": "#8f959e",
+      "backgroundColor": "#f2f3f5",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "客户端",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "gateway",
+      "x": 240,
+      "y": 150,
+      "width": 150,
+      "height": 80,
+      "strokeColor": "#e8822a",
+      "backgroundColor": "#ffe9d2",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "API 网关",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "svc1",
+      "x": 500,
+      "y": 20,
+      "width": 170,
+      "height": 60,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "用户服务",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "svc2",
+      "x": 500,
+      "y": 160,
+      "width": 170,
+      "height": 60,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "订单服务",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "svc3",
+      "x": 500,
+      "y": 300,
+      "width": 170,
+      "height": 60,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "支付服务",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "db1",
+      "x": 760,
+      "y": 20,
+      "width": 150,
+      "height": 60,
+      "strokeColor": "#1f9c9c",
+      "backgroundColor": "#d9f1f1",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "用户库",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "db2",
+      "x": 760,
+      "y": 160,
+      "width": 150,
+      "height": 60,
+      "strokeColor": "#1f9c9c",
+      "backgroundColor": "#d9f1f1",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "订单库",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "db3",
+      "x": 760,
+      "y": 300,
+      "width": 150,
+      "height": 60,
+      "strokeColor": "#1f9c9c",
+      "backgroundColor": "#d9f1f1",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "支付库",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "a1",
+      "x": 90,
+      "y": 190,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          225,
+          0
+        ]
+      ],
+      "start": {
+        "id": "client"
+      },
+      "end": {
+        "id": "gateway"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a2",
+      "x": 315,
+      "y": 190,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          270,
+          -140
+        ]
+      ],
+      "start": {
+        "id": "gateway"
+      },
+      "end": {
+        "id": "svc1"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a3",
+      "x": 315,
+      "y": 190,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          270,
+          0
+        ]
+      ],
+      "start": {
+        "id": "gateway"
+      },
+      "end": {
+        "id": "svc2"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a4",
+      "x": 315,
+      "y": 190,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          270,
+          140
+        ]
+      ],
+      "start": {
+        "id": "gateway"
+      },
+      "end": {
+        "id": "svc3"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a5",
+      "x": 585,
+      "y": 50,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          250,
+          0
+        ]
+      ],
+      "start": {
+        "id": "svc1"
+      },
+      "end": {
+        "id": "db1"
+      },
+      "strokeColor": "#8f959e",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a6",
+      "x": 585,
+      "y": 190,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          250,
+          0
+        ]
+      ],
+      "start": {
+        "id": "svc2"
+      },
+      "end": {
+        "id": "db2"
+      },
+      "strokeColor": "#8f959e",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a7",
+      "x": 585,
+      "y": 330,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          250,
+          0
+        ]
+      ],
+      "start": {
+        "id": "svc3"
+      },
+      "end": {
+        "id": "db3"
+      },
+      "strokeColor": "#8f959e",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    }
+  ]
+}

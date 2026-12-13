@@ -1,0 +1,438 @@
+{
+  "id": "uml-sequence",
+  "category": "uml",
+  "elements": [
+    {
+      "type": "rectangle",
+      "id": "p0",
+      "x": 20,
+      "y": 20,
+      "width": 140,
+      "height": 50,
+      "strokeColor": "#8f959e",
+      "backgroundColor": "#f2f3f5",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "用户",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "line",
+      "id": "l1",
+      "x": 90,
+      "y": 70,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          430
+        ]
+      ],
+      "strokeColor": "#8f959e",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": null,
+      "startArrowhead": null,
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "rectangle",
+      "id": "p1",
+      "x": 240,
+      "y": 20,
+      "width": 140,
+      "height": 50,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "前端",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "line",
+      "id": "l2",
+      "x": 310,
+      "y": 70,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          430
+        ]
+      ],
+      "strokeColor": "#8f959e",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": null,
+      "startArrowhead": null,
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "rectangle",
+      "id": "p2",
+      "x": 460,
+      "y": 20,
+      "width": 140,
+      "height": 50,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "后端",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "line",
+      "id": "l3",
+      "x": 530,
+      "y": 70,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          430
+        ]
+      ],
+      "strokeColor": "#8f959e",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": null,
+      "startArrowhead": null,
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "rectangle",
+      "id": "p3",
+      "x": 680,
+      "y": 20,
+      "width": 140,
+      "height": 50,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "数据库",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "line",
+      "id": "l4",
+      "x": 750,
+      "y": 70,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          430
+        ]
+      ],
+      "strokeColor": "#8f959e",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": null,
+      "startArrowhead": null,
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "rectangle",
+      "id": "act1",
+      "x": 303,
+      "y": 120,
+      "width": 14,
+      "height": 60,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "act2",
+      "x": 523,
+      "y": 170,
+      "width": 14,
+      "height": 100,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "act3",
+      "x": 743,
+      "y": 220,
+      "width": 14,
+      "height": 60,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p5",
+      "x": 90,
+      "y": 120,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          213,
+          0
+        ]
+      ],
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "label": {
+        "text": "点击下单",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p6",
+      "x": 317,
+      "y": 170,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          206,
+          0
+        ]
+      ],
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "label": {
+        "text": "创建订单",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p7",
+      "x": 537,
+      "y": 220,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          206,
+          0
+        ]
+      ],
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "label": {
+        "text": "写入订单",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p8",
+      "x": 743,
+      "y": 280,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -206,
+          0
+        ]
+      ],
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": null,
+      "startArrowhead": null,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "返回订单号",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p9",
+      "x": 523,
+      "y": 310,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -206,
+          0
+        ]
+      ],
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": null,
+      "startArrowhead": null,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "订单详情",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p10",
+      "x": 303,
+      "y": 360,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -213,
+          0
+        ]
+      ],
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": null,
+      "startArrowhead": null,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "展示结果",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "note",
+      "x": 580,
+      "y": 390,
+      "width": 150,
+      "height": 60,
+      "strokeColor": "#d9a400",
+      "backgroundColor": "#fff3c4",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "事务提交后\n才返回结果",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    }
+  ]
+}

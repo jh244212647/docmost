@@ -30,7 +30,7 @@ export class DiagramDraftDto {
   @IsUUID()
   draftId: string;
 
-  @IsIn(['drawio', 'excalidraw'])
+  @IsIn(['drawio', 'excalidraw', 'mindmap'])
   type: DiagramType;
 
   @IsOptional()

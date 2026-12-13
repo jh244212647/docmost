@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Group, useComputedColorScheme } from "@mantine/core";
+import { IconCode, IconLayoutGrid } from "@tabler/icons-react";
 import {
+  CaptureUpdateAction,
+  convertToExcalidrawElements,
   Excalidraw,
   exportScene,
+  getCommonBounds,
   hashElementsVersion,
   loadFromBlob,
   useHandleLibrary,
@@ -16,17 +20,21 @@ import {
   useDiagramDraft,
 } from "../common/use-diagram-draft";
 import { notifyDiagramSaveError } from "../common/diagram-save-error";
-import { localStorageLibraryAdapter } from "./excalidraw-utils";
+import { teamLibraryAdapter } from "./excalidraw-utils";
+import { TemplateGallery } from "./template-gallery";
+import type { BoardTemplate } from "./templates";
 
 export function ExcalidrawEditor(props: DiagramEditorProps) {
   const { session } = props;
   const { t } = useTranslation();
   const theme = useComputedColorScheme();
   const [api, setApi] = useState<ExcalidrawImperativeAPI>(null);
-  useHandleLibrary({ excalidrawAPI: api, adapter: localStorageLibraryAdapter });
+  useHandleLibrary({ excalidrawAPI: api, adapter: teamLibraryAdapter });
   const [scene, setScene] = useState<
     Awaited<ReturnType<typeof loadFromBlob>> | null | undefined
   >(session.initial ? undefined : null);
+  // A board that starts empty opens on the template library.
+  const [galleryOpen, setGalleryOpen] = useState(() => !session.initial);
   const fingerprint = useRef<string | null>(null);
   const draft = useDiagramDraft(props);
   useEffect(() => {
@@ -71,6 +79,36 @@ export function ExcalidrawEditor(props: DiagramEditorProps) {
     return () => clearInterval(timer);
   }, [api, session]);
 
+  // A template lands under what the board already holds, level with its left edge.
+  function insertTemplate(template: BoardTemplate) {
+    if (!api) return;
+    setGalleryOpen(false);
+    const elements = convertToExcalidrawElements(template.elements);
+    const existing = api.getSceneElements();
+    const [x1, y1] = getCommonBounds(elements);
+    const [left, , , bottom] = existing.length
+      ? getCommonBounds(existing)
+      : [x1, y1, x1, y1];
+    const dx = left - x1;
+    const dy = existing.length ? bottom + 80 - y1 : 0;
+    const added = elements.map((element) => ({
+      ...element,
+      x: element.x + dx,
+      y: element.y + dy,
+    }));
+    api.updateScene({
+      elements: [...existing, ...added],
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+    api.setViewport({
+      target: getCommonBounds(added),
+      fit: "contain",
+      animation: true,
+      // clear of the toolbar and the side panels
+      offsets: { ui: true },
+    });
+  }
+
   return (
     <ReactClearModal
       isOpen
@@ -80,27 +118,49 @@ export function ExcalidrawEditor(props: DiagramEditorProps) {
       contentProps={{ style: { padding: 0, width: "90vw" } }}
     >
       <Group
-        justify="flex-end"
+        justify="space-between"
         wrap="nowrap"
         bg="var(--mantine-color-body)"
         p="xs"
       >
-        <Button
-          onClick={() => draft.publish(exportSvg)}
-          size="compact-sm"
-          disabled={!api}
-          loading={draft.isPublishing}
-        >
-          {t("Save & Exit")}
-        </Button>
-        <Button
-          onClick={draft.requestClose}
-          disabled={draft.isPublishing}
-          color="red"
-          size="compact-sm"
-        >
-          {t("Exit")}
-        </Button>
+        <Group gap="xs" wrap="nowrap">
+          <Button
+            onClick={() => setGalleryOpen(true)}
+            variant="default"
+            size="compact-sm"
+            leftSection={<IconLayoutGrid size={16} />}
+            disabled={!api}
+          >
+            {t("Template library")}
+          </Button>
+          <Button
+            onClick={() => api?.updateScene({ appState: { openDialog: { name: "ttd", tab: "mermaid" } } })}
+            variant="default"
+            size="compact-sm"
+            leftSection={<IconCode size={16} />}
+            disabled={!api}
+          >
+            {t("Mermaid")}
+          </Button>
+        </Group>
+        <Group gap="xs" wrap="nowrap">
+          <Button
+            onClick={() => draft.publish(exportSvg)}
+            size="compact-sm"
+            disabled={!api}
+            loading={draft.isPublishing}
+          >
+            {t("Save & Exit")}
+          </Button>
+          <Button
+            onClick={draft.requestClose}
+            disabled={draft.isPublishing}
+            color="red"
+            size="compact-sm"
+          >
+            {t("Exit")}
+          </Button>
+        </Group>
       </Group>
       <div style={{ height: "90vh" }}>
         {scene !== undefined && (
@@ -115,9 +175,16 @@ export function ExcalidrawEditor(props: DiagramEditorProps) {
               fingerprint.current = next;
             }}
             theme={theme}
+            // The AI trial of Excalidraw's own site is not offered here.
+            aiEnabled={false}
           />
         )}
       </div>
+      <TemplateGallery
+        opened={galleryOpen}
+        onClose={() => setGalleryOpen(false)}
+        onPick={insertTemplate}
+      />
     </ReactClearModal>
   );
 }

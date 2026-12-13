@@ -6,6 +6,7 @@ const ATTACHMENT_NODE_TYPES = [
   'pdf',
   'excalidraw',
   'drawio',
+  'mindmap',
 ];
 
 export function isAttachmentNode(nodeType: string): boolean {

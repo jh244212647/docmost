@@ -80,6 +80,10 @@ const ICONS: Record<string, { color: string; path: string }> = {
   mathBlock: { color: SLATE, path: "M18 5H6l6 7-6 7h12" },
   excalidraw: { color: PURPLE, path: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3" },
   drawio: { color: PURPLE, path: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3" },
+  mindmap: {
+    color: BLUE,
+    path: "M9 9h6v6H9zM15 12h2a2 2 0 0 0 2-2V7M15 12h2a2 2 0 0 1 2 2v3M9 12H7a2 2 0 0 1-2-2V7M9 12H7a2 2 0 0 0-2 2v3M18 4h3v3h-3zM18 17h3v3h-3zM3 4h3v3H3zM3 17h3v3H3z",
+  },
   mermaid: { color: PURPLE, path: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3" },
   tabs: {
     color: SLATE,

@@ -1,4 +1,4 @@
-export type DiagramType = "drawio" | "excalidraw";
+export type DiagramType = "drawio" | "excalidraw" | "mindmap";
 
 export interface IAttachment {
   id: string;

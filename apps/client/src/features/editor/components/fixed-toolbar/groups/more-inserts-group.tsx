@@ -27,6 +27,7 @@ import {
 import IconExcalidraw from "@/components/icons/icon-excalidraw";
 import IconMermaid from "@/components/icons/icon-mermaid";
 import IconDrawio from "@/components/icons/icon-drawio";
+import IconMindMap from "@/components/icons/icon-mindmap";
 import {
   AirtableIcon,
   FigmaIcon,
@@ -254,6 +255,13 @@ function MoreInsertsMenuItems({
         onClick={() => editor.chain().focus().setExcalidraw().run()}
       >
         Excalidraw
+      </Menu.Item>
+      <Menu.Item
+        leftSection={<IconMindMap size={16} />}
+        disabled={!canInsert("mindmap")}
+        onClick={() => editor.chain().focus().setMindmap().run()}
+      >
+        {t("Mind map")}
       </Menu.Item>
 
       <Menu.Divider />

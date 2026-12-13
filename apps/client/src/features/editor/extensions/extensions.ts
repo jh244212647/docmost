@@ -39,6 +39,7 @@ import {
   CustomCodeBlock,
   Drawio,
   Excalidraw,
+  Mindmap,
   Embed,
   TiptapPdf,
   PageBreak,
@@ -113,6 +114,7 @@ import AttachmentView from "@/features/editor/components/attachment/attachment-v
 import CodeBlockView from "@/features/editor/components/code-block/code-block-view.tsx";
 import DrawioView from "../components/drawio/drawio-view";
 import ExcalidrawView from "@/features/editor/components/excalidraw/excalidraw-view-lazy.tsx";
+import MindmapView from "@/features/editor/components/mindmap/mindmap-view-lazy.tsx";
 import EmbedView from "@/features/editor/components/embed/embed-view.tsx";
 import PdfView from "@/features/editor/components/pdf/pdf-view.tsx";
 import SubpagesView from "@/features/editor/components/subpages/subpages-view.tsx";
@@ -236,6 +238,7 @@ export const mainExtensions = [
       "sectionAnchor",
       "drawio",
       "excalidraw",
+      "mindmap",
     ],
     filterTransaction: (transaction) => !isChangeOrigin(transaction),
   }),
@@ -447,6 +450,19 @@ export const mainExtensions = [
       //@ts-ignore
       createCustomHandle: createResizeHandle,
       className: buildResizeClasses("node-excalidraw"),
+    },
+  }),
+  Mindmap.configure({
+    view: MindmapView,
+    resize: {
+      enabled: true,
+      directions: ["left", "right"],
+      minWidth: 24,
+      minHeight: 16,
+      alwaysPreserveAspectRatio: true,
+      //@ts-ignore
+      createCustomHandle: createResizeHandle,
+      className: buildResizeClasses("node-mindmap"),
     },
   }),
   Embed.configure({

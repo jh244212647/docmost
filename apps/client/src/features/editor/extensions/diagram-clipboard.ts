@@ -10,7 +10,8 @@ import {
 
 const CUT_STORAGE = "docmost-diagram-cut";
 const CUT_ATTRIBUTE = "data-docmost-diagram-cut";
-const DIAGRAM_ELEMENTS = 'div[data-type="drawio"], div[data-type="excalidraw"]';
+const DIAGRAM_ELEMENTS =
+  'div[data-type="drawio"], div[data-type="excalidraw"], div[data-type="mindmap"]';
 
 type CutDiagram = {
   type: string;
@@ -57,7 +58,11 @@ function takeCut(owner: string, inserted: Map<number, Node>) {
 }
 
 function isDiagram(node: Node) {
-  return node.type.name === "drawio" || node.type.name === "excalidraw";
+  return (
+    node.type.name === "drawio" ||
+    node.type.name === "excalidraw" ||
+    node.type.name === "mindmap"
+  );
 }
 
 export const DiagramClipboard = Extension.create({

@@ -270,7 +270,7 @@ export class ImportAttachmentService {
     const $ = loadImportHtml(html);
 
     // Restore diagram blocks before processing their exported image previews.
-    for (const type of ['excalidraw', 'drawio'] as const) {
+    for (const type of ['excalidraw', 'drawio', 'mindmap'] as const) {
       for (const el of $(`div[data-type="${type}"]`).toArray()) {
         const $oldDiv = $(el);
         const rawSrc = cleanUrlString($oldDiv.attr('data-src') ?? '')!;

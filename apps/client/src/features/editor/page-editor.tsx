@@ -68,6 +68,7 @@ import {
 } from "@/features/editor/components/common/editor-paste-handler.tsx";
 import ExcalidrawMenu from "./components/excalidraw/excalidraw-menu-lazy";
 import DrawioMenu from "./components/drawio/drawio-menu";
+import MindmapMenu from "./components/mindmap/mindmap-menu-lazy";
 import { useCollabToken } from "@/features/auth/queries/auth-query.tsx";
 import SearchAndReplaceDialog from "@/features/editor/components/search-and-replace/search-and-replace-dialog.tsx";
 import SearchNavigationDialog from "@/features/editor/components/search-and-replace/search-navigation-dialog.tsx";
@@ -605,6 +606,7 @@ function CollabPageEditor({
             <DocButtonMenu editor={editor} />
             <ExcalidrawMenu editor={editor} />
             <DrawioMenu editor={editor} />
+            <MindmapMenu editor={editor} />
             <ColumnsMenu editor={editor} />
             <IntegrationPasteMenu editor={editor} />
             <LinkPasteMenu editor={editor} />

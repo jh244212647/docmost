@@ -431,6 +431,9 @@ importers:
       '@docmost/editor-ext':
         specifier: workspace:*
         version: link:../../packages/editor-ext
+      '@erseco/mind-elixir-export-svg':
+        specifier: 0.3.0
+        version: 0.3.0
       '@excalidraw/excalidraw':
         specifier: 0.18.0-4ce8305
         version: 0.18.0-4ce8305(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -542,6 +545,9 @@ importers:
       marked:
         specifier: 16.4.2
         version: 16.4.2
+      mind-elixir:
+        specifier: 6.0.3
+        version: 6.0.3
       mitt:
         specifier: 3.0.1
         version: 3.0.1
@@ -1073,6 +1079,10 @@ importers:
       '@types/validator':
         specifier: 13.15.10
         version: 13.15.10
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
 
 packages:
 
@@ -2094,6 +2104,10 @@ packages:
 
   '@epic-web/invariant@1.0.0':
     resolution: {integrity: sha512-lrTPqgvfFQtR/eY/qkIzp98OGdNJu0m5ji3q/nJI8v3SXkRKEnWiOxMmbvcSoAIzv/cGiuvRy57k4suKQSAdwA==}
+
+  '@erseco/mind-elixir-export-svg@0.3.0':
+    resolution: {integrity: sha512-aPI7uHHB5mvrXjjQ3cYPft39rI50MLJCEmJG8If91mFtBk6xIJYwJMn2B5MRQjDCnMz5ayxAJiL2lcsQh8ietg==}
+    engines: {node: '>=20'}
 
   '@esbuild/aix-ppc64@0.28.1':
     resolution: {integrity: sha512-Svl7tq8k/08+p6CXPpRjQ1fKX+1odH/BQbb48fV6fj3CWHhsoIOoY87w1oHXm0qEpkIK3ZfVgp0hed3XBXzXMQ==}
@@ -7573,6 +7587,9 @@ packages:
     resolution: {integrity: sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==}
     engines: {node: '>=4'}
 
+  mind-elixir@6.0.3:
+    resolution: {integrity: sha512-rsReFKTxfrcAuWjhfslY/9szWa0hyrMcO1hzG8kl74mLiTcXgZXKCksb8QR8B6VUA5EzDOrOQdxGoR83plQT5w==}
+
   minimalistic-assert@1.0.1:
     resolution: {integrity: sha512-UtJcAD4yEaGtjPezWuO9wC4nwUnVH/8/Im3yEHQP4b67cXlD/Qr9hdITCU1xDbSEXg2XKNaP8jsReV7vQd00/A==}
 
@@ -11173,6 +11190,8 @@ snapshots:
   '@emotion/memoize@0.9.0': {}
 
   '@epic-web/invariant@1.0.0': {}
+
+  '@erseco/mind-elixir-export-svg@0.3.0': {}
 
   '@esbuild/aix-ppc64@0.28.1':
     optional: true
@@ -17103,6 +17122,8 @@ snapshots:
   mimic-function@5.0.1: {}
 
   min-indent@1.0.1: {}
+
+  mind-elixir@6.0.3: {}
 
   minimalistic-assert@1.0.1: {}
 

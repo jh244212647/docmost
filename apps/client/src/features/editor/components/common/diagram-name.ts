@@ -15,7 +15,7 @@ export function diagramAttachmentName(attrs: { title?: string; src?: string }) {
 
 export function diagramName(fileName: string) {
   return fileName
-    .replace(/(?:\.(?:drawio|excalidraw))?\.svg$/i, "")
+    .replace(/(?:\.(?:drawio|excalidraw|mindmap))?\.svg$/i, "")
     .trim()
     .normalize("NFC");
 }
@@ -23,7 +23,12 @@ export function diagramName(fileName: string) {
 export function pageDiagramNames(editor: Editor, exceptId?: string) {
   const names = new Set<string>();
   editor.state.doc.descendants((node) => {
-    if (node.type.name !== "drawio" && node.type.name !== "excalidraw") return;
+    if (
+      node.type.name !== "drawio" &&
+      node.type.name !== "excalidraw" &&
+      node.type.name !== "mindmap"
+    )
+      return;
     if (exceptId && node.attrs.attachmentId === exceptId) return;
     const fileName = diagramAttachmentName(node.attrs) || node.attrs.title;
     if (fileName) names.add(diagramName(fileName).toLowerCase());

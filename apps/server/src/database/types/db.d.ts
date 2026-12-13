@@ -851,7 +851,19 @@ export interface DiagramVersionCounters {
   templateId: string | null;
 }
 
+export interface ExcalidrawLibraries {
+  createdAt: Generated<Timestamp>;
+  id: string;
+  library: Json;
+  seeded: Generated<boolean>;
+  updatedAt: Generated<Timestamp>;
+  updatedById: string | null;
+  version: Generated<number>;
+  workspaceId: string;
+}
+
 export interface DB {
+  excalidrawLibraries: ExcalidrawLibraries;
   deletedDiagramRevisions: DeletedDiagramRevisions;
   diagramDrafts: DiagramDrafts;
   diagramVersionCounters: DiagramVersionCounters;

@@ -1,0 +1,328 @@
+{
+  "id": "flow-basic",
+  "category": "flow",
+  "elements": [
+    {
+      "type": "ellipse",
+      "id": "start",
+      "x": 50,
+      "y": 20,
+      "width": 140,
+      "height": 56,
+      "strokeColor": "#2ea25a",
+      "backgroundColor": "#dff3e6",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "label": {
+        "text": "开始",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "step1",
+      "x": 30,
+      "y": 130,
+      "width": 180,
+      "height": 56,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "处理步骤",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "diamond",
+      "id": "check",
+      "x": 20,
+      "y": 240,
+      "width": 200,
+      "height": 100,
+      "strokeColor": "#e8822a",
+      "backgroundColor": "#ffe9d2",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "label": {
+        "text": "条件判断？",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "step2",
+      "x": 30,
+      "y": 400,
+      "width": 180,
+      "height": 56,
+      "strokeColor": "#4e6ceb",
+      "backgroundColor": "#e2e8fc",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "处理分支",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "end",
+      "x": 50,
+      "y": 510,
+      "width": 140,
+      "height": 56,
+      "strokeColor": "#2ea25a",
+      "backgroundColor": "#dff3e6",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "label": {
+        "text": "结束",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "other",
+      "x": 330,
+      "y": 262,
+      "width": 180,
+      "height": 56,
+      "strokeColor": "#8a4fd0",
+      "backgroundColor": "#efe3fb",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "其他处理",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "color": "#1f2329",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "a1",
+      "x": 120,
+      "y": 48,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          110
+        ]
+      ],
+      "start": {
+        "id": "start"
+      },
+      "end": {
+        "id": "step1"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a2",
+      "x": 120,
+      "y": 158,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          132
+        ]
+      ],
+      "start": {
+        "id": "step1"
+      },
+      "end": {
+        "id": "check"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a3",
+      "x": 120,
+      "y": 290,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          138
+        ]
+      ],
+      "start": {
+        "id": "check"
+      },
+      "end": {
+        "id": "step2"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "label": {
+        "text": "是",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "a4",
+      "x": 120,
+      "y": 428,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          110
+        ]
+      ],
+      "start": {
+        "id": "step2"
+      },
+      "end": {
+        "id": "end"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null
+    },
+    {
+      "type": "arrow",
+      "id": "a5",
+      "x": 120,
+      "y": 290,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ],
+      "start": {
+        "id": "check"
+      },
+      "end": {
+        "id": "other"
+      },
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "label": {
+        "text": "否",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "p6",
+      "x": 420,
+      "y": 318,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          110
+        ],
+        [
+          -210,
+          110
+        ]
+      ],
+      "strokeColor": "#1f2329",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "roundness": null,
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "label": {
+        "text": "继续",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "color": "#1f2329"
+      }
+    }
+  ]
+}

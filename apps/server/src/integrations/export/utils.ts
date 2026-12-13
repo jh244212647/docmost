@@ -53,7 +53,11 @@ export function updateAttachmentUrlsToLocalPaths(
   doc?.descendants((node: Node) => {
     if (isAttachmentNode(node.type.name)) {
       const attrs = node.attrs as Record<string, string>;
-      if (node.type.name === 'drawio' || node.type.name === 'excalidraw') {
+      if (
+        node.type.name === 'drawio' ||
+        node.type.name === 'excalidraw' ||
+        node.type.name === 'mindmap'
+      ) {
         const attachment = attachments?.get(attrs.attachmentId);
         if (attachment) attrs.title = attachment.fileName;
       }

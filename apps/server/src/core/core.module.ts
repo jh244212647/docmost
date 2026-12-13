@@ -30,6 +30,7 @@ import { FavoriteModule } from './favorite/favorite.module';
 import { SessionModule } from './session/session.module';
 import { BaseModule } from './base/base.module';
 import { ApiKeyModule } from './api-key/api-key.module';
+import { ExcalidrawLibraryModule } from './excalidraw-library/excalidraw-library.module';
 import { ClsMiddleware } from 'nestjs-cls';
 
 @Module({
@@ -58,6 +59,7 @@ import { ClsMiddleware } from 'nestjs-cls';
     SessionModule,
     BaseModule,
     ApiKeyModule,
+    ExcalidrawLibraryModule,
   ],
 })
 export class CoreModule implements NestModule {

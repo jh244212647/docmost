@@ -55,6 +55,7 @@ import { uploadPdfAction } from "@/features/editor/components/pdf/upload-pdf-act
 import IconExcalidraw from "@/components/icons/icon-excalidraw";
 import IconMermaid from "@/components/icons/icon-mermaid";
 import IconDrawio from "@/components/icons/icon-drawio";
+import IconMindMap from "@/components/icons/icon-mindmap";
 import { IconColumns4 } from "@/components/icons/icon-columns-4";
 import { IconColumns5 } from "@/components/icons/icon-columns-5";
 import i18n from "@/i18n.ts";
@@ -619,6 +620,15 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconExcalidraw,
       command: ({ editor, range }: CommandProps) =>
         editor.chain().focus().deleteRange(range).setExcalidraw().run(),
+    },
+    {
+      title: "Mind map",
+      group: "drawing",
+      description: "Insert a mind map",
+      searchTerms: ["mind", "map", "mindmap", "brainstorm", "tree"],
+      icon: IconMindMap,
+      command: ({ editor, range }: CommandProps) =>
+        editor.chain().focus().deleteRange(range).setMindmap().run(),
     },
     {
       title: "Date",

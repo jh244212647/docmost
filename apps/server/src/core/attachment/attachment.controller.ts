@@ -176,7 +176,9 @@ export class AttachmentController {
     const type: unknown = file.fields?.type?.value ?? AttachmentType.File;
     const isCover = type === AttachmentType.PageCover;
     const diagramType =
-      type === 'drawio' || type === 'excalidraw' ? type : undefined;
+      type === 'drawio' || type === 'excalidraw' || type === 'mindmap'
+        ? type
+        : undefined;
     if (
       (type !== AttachmentType.File && !isCover && !diagramType) ||
       ((previousAttachmentId || draftId || publishId) && !diagramType) ||
@@ -636,7 +638,8 @@ export class AttachmentController {
       attachment.workspaceId !== workspace.id ||
       attachment.type !== AttachmentType.File ||
       (attachment.diagramType !== 'drawio' &&
-        attachment.diagramType !== 'excalidraw') ||
+        attachment.diagramType !== 'excalidraw' &&
+        attachment.diagramType !== 'mindmap') ||
       (!attachment.pageId && !attachment.templateId)
     ) {
       throw new NotFoundException('Diagram not found');
